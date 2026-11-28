@@ -75,7 +75,7 @@ const isArticle = a => a && a !== '-' && !NS.has((a.split(':')[0] || '').toLower
 async function wikiDay(proj, date, cache) {
   const f = P('data/wiki', `${proj}-${date}.json`);
   const cached = await readJSON(f, null);
-  if (cached && cached.v === 2 && cached.proj === proj && cached.date === date) return cached.arts;
+  if (cached && cached.v === 3 && cached.proj === proj && cached.date === date) return cached.arts;
   const [y, m, d] = date.split('-');
   const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top/${proj}.wikipedia/all-access/${y}/${m}/${d}`, 4);
   const all = (j.items?.[0]?.articles || []).filter(a => isArticle(a.article)).map(a => [a.article, a.views]);
@@ -83,7 +83,7 @@ async function wikiDay(proj, date, cache) {
   await classifyTitles(proj, all.map(a => a[0]), cache);
   const arts = all.filter(([t]) => ['movies', 'series', 'actors', 'players', 'clubs'].includes(cache[`${proj}:${t}`]?.k));
   // cache the day only when every title was classified (a failed Wikidata batch is retried next run)
-  if (all.every(([t]) => cache[`${proj}:${t}`])) await writeJSON(f, { v: 2, proj, date, arts });
+  if (all.every(([t]) => cache[`${proj}:${t}`]?.v === 3)) await writeJSON(f, { v: 3, proj, date, arts });
   await sleep(700);
   return arts;
 }
@@ -98,27 +98,32 @@ function classify(ent) {
   if (p31.includes('Q5')) { if (has(jobs, CLASSES.playerJobs)) return 'players'; if (has(jobs, CLASSES.actorJobs)) return 'actors'; }
   return '';
 }
+let WD_SKIPPED = 0;
 async function classifyTitles(proj, titles, cache) {
-  const todo = titles.filter(t => !(`${proj}:${t}` in cache));
+  // entries from older versions (no timestamp) are re-checked
+  const todo = titles.filter(t => cache[`${proj}:${t}`]?.v !== 3);
   for (let i = 0; i < todo.length; i += 50) {
     const batch = todo.slice(i, i + 50);
     let j;
     try {
       j = await get('https://www.wikidata.org/w/api.php', 2, { action: 'wbgetentities', format: 'json', maxlag: '5', sites: `${proj}wiki`, props: 'claims|labels|sitelinks', languages: 'en|ar', sitefilter: `${proj}wiki`, titles: batch.map(t => t.replace(/_/g, ' ')).join('|') });
-    } catch (e) { console.log(`  wikidata batch skipped (${proj}): ${e.message}`); continue; }  // retried next run
+    } catch (e) { WD_SKIPPED++; console.log(`  wikidata batch skipped (${proj}): ${e.message}`); continue; }  // retried next run
+    // Wikidata can answer HTTP 200 with an error body (rate limit, maxlag): never cache that as "not a film"
+    if (j?.error || !j?.entities) { WD_SKIPPED++; console.log(`  wikidata batch skipped (${proj}): ${j?.error?.code || 'no entities'}`); await sleep(5000); continue; }
     const seen = new Set();
     for (const ent of Object.values(j.entities || {})) {
       const title = ent.sitelinks?.[`${proj}wiki`]?.title?.replace(/ /g, '_');
       if (!title) continue;
       seen.add(title);
-      cache[`${proj}:${title}`] = { s: Date.now(), k: classify(ent), q: ent.id, en: ent.labels?.en?.value || '', ar: ent.labels?.ar?.value || '' };
+      cache[`${proj}:${title}`] = { v: 3, s: Date.now(), k: classify(ent), q: ent.id, en: ent.labels?.en?.value || '', ar: ent.labels?.ar?.value || '' };
     }
-    for (const t of batch) if (!seen.has(t)) cache[`${proj}:${t}`] = { s: Date.now(), k: '' };
+    for (const t of batch) if (!seen.has(t)) cache[`${proj}:${t}`] = { v: 3, s: Date.now(), k: '' };
     await sleep(700);
   }
 }
 async function wikipedia(now, cache) {
   const errors = [], lists = {};
+  WD_SKIPPED = 0;
   const projects = [...new Set(Object.values(WIKI))];
   for (const proj of projects) {
     try {
@@ -140,6 +145,7 @@ async function wikipedia(now, cache) {
       lists[proj] = { latest: days[0].date, per, nd: days.length };
     } catch (e) { errors.push(`${proj}: ${e.message}`); }
   }
+  if (WD_SKIPPED) errors.push(`wikidata: ${WD_SKIPPED} batch(es) not classified yet`);
   return { lists, errors };
 }
 
