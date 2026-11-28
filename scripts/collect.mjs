@@ -28,9 +28,10 @@ async function get(url, tries = 3, body) {
       const r = await fetch(url, body ? { method: 'POST', body: new URLSearchParams(body), headers: { 'User-Agent': UA, 'Api-User-Agent': UA, accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' }, signal: ctl.signal } : { headers: { 'User-Agent': UA, 'Api-User-Agent': UA, accept: 'application/json' }, signal: ctl.signal });
       clearTimeout(t);
       if (r.status === 404) { const e = new Error('404'); e.status = 404; throw e; }
+      if (r.status === 429) { const e = new Error('HTTP 429'); e.wait = (Number(r.headers?.get?.('retry-after')) || 5 * (i + 1)) * 1000; throw e; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return await r.json();
-    } catch (e) { last = e; if (e.status === 404) break; await sleep(800 * (i + 1)); }
+    } catch (e) { last = e; if (e.status === 404) break; await sleep(e.wait ? Math.min(e.wait, 60000) : 800 * (i + 1)); }
   }
   throw last;
 }
@@ -76,14 +77,14 @@ async function wikiDay(proj, date, cache) {
   const cached = await readJSON(f, null);
   if (cached && cached.v === 2 && cached.proj === proj && cached.date === date) return cached.arts;
   const [y, m, d] = date.split('-');
-  const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top/${proj}.wikipedia/all-access/${y}/${m}/${d}`, 2);
+  const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top/${proj}.wikipedia/all-access/${y}/${m}/${d}`, 4);
   const all = (j.items?.[0]?.articles || []).filter(a => isArticle(a.article)).map(a => [a.article, a.views]);
   if (!all.length) throw new Error('empty day');
   await classifyTitles(proj, all.map(a => a[0]), cache);
   const arts = all.filter(([t]) => ['movies', 'series', 'actors', 'players', 'clubs'].includes(cache[`${proj}:${t}`]?.k));
   // cache the day only when every title was classified (a failed Wikidata batch is retried next run)
   if (all.every(([t]) => cache[`${proj}:${t}`])) await writeJSON(f, { v: 2, proj, date, arts });
-  await sleep(120);
+  await sleep(700);
   return arts;
 }
 function classify(ent) {
@@ -113,7 +114,7 @@ async function classifyTitles(proj, titles, cache) {
       cache[`${proj}:${title}`] = { s: Date.now(), k: classify(ent), q: ent.id, en: ent.labels?.en?.value || '', ar: ent.labels?.ar?.value || '' };
     }
     for (const t of batch) if (!seen.has(t)) cache[`${proj}:${t}`] = { s: Date.now(), k: '' };
-    await sleep(150);
+    await sleep(700);
   }
 }
 async function wikipedia(now, cache) {
@@ -125,12 +126,17 @@ async function wikipedia(now, cache) {
       for (let i = 1; i <= 30; i++) {
         const date = ymd(now - i * DAY);
         try { days.push({ date, arts: await wikiDay(proj, date, cache) }); fails = 0; }
-        catch (e) { if (i === 1) continue; /* yesterday may not be published yet */ errors.push(`${proj} ${date}: ${e.message}`); if (++fails >= 3) break; }
+        catch (e) { if (i === 1 || e.status === 404) continue; /* not published by Wikimedia */ errors.push(`${proj} ${date}: ${e.message}`); if (++fails >= 4) break; }
       }
       if (!days.length) throw new Error('no days');
       for (const d of days) for (const [t] of d.arts) if (cache[`${proj}:${t}`]) cache[`${proj}:${t}`].s = now;
-      const sum = n => { const m = new Map(); for (const d of days.slice(0, n)) for (const [t, v] of d.arts) m.set(t, (m.get(t) || 0) + v); return m; };
-      const per = { d: sum(1), w: sum(7), m: sum(30) };
+      // only days inside the real window count; a 7/30-day list needs most of its days
+      const inWin = n => days.filter(d => Date.parse(d.date) >= now - (n + 1) * DAY);
+      const sum = ds => { const m = new Map(); for (const d of ds) for (const [t, v] of d.arts) m.set(t, (m.get(t) || 0) + v); return m; };
+      const w7 = inWin(7), w30 = inWin(30);
+      const per = { d: sum(days.slice(0, 1)) };
+      if (w7.length >= 5) per.w = sum(w7);
+      if (w30.length >= 20) per.m = sum(w30);
       lists[proj] = { latest: days[0].date, per, nd: days.length };
     } catch (e) { errors.push(`${proj}: ${e.message}`); }
   }
@@ -277,7 +283,8 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
   // ===== Wikipedia (once a day is enough) =====
   const lastWiki = prev?.sources?.wiki?.at ? Date.parse(prev.sources.wiki.at) : 0;
   const WCATS = ['movies', 'series', 'actors', 'players', 'clubs'];
-  if (forceWiki || now - lastWiki > 20 * 36e5) {
+  const wikiGaps = (prev?.sources?.wiki?.failed?.length || 0) > 0;
+  if (forceWiki || now - lastWiki > 20 * 36e5 || (wikiGaps && now - lastWiki > 2.5 * 36e5)) {
     const wk = await wikipedia(now, wikiCache);
     sources.wiki = { at: iso(now), ok: Object.keys(wk.lists).length, failed: wk.errors };
     for (const r of ['world', ...REGIONS]) {
@@ -287,6 +294,7 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
         if (!data) { if (prev?.regions?.[r]?.[c]) regions[r][c] = prev.regions[r][c]; continue; }
         regions[r][c] = {};
         for (const p of ['d', 'w', 'm']) {
+          if (!data.per[p]) continue;
           const rows = [...data.per[p].entries()].map(([t, v]) => ({ t, v, k: wikiCache[`${proj}:${t}`] })).filter(x => x.k?.k === c)
             .sort((a, b) => b.v - a.v).slice(0, 10);
           const ln = LANG_NAMES[proj];
