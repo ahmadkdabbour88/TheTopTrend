@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="The world's trends in one place: top YouTube videos, songs, movies, series, actors, footballers and clubs — worldwide and by country.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>The Top Trend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, celebratory, like a music chart that hands out a crown.
+   IDEA: a live leaderboard / award board — the chart wall at an awards night.
+   PICTURE: the #1 card wearing a drawn gold crown, with ranks 2–10 stacked beside it.
+   COLOUR and TYPE: deep night-plum ground, gold crown accent, warm ivory text; Bebas Neue ranks, Inter body, Tajawal for Arabic.
+   LAYOUT: sticky nav with category scroller → controls → board (crown card + list) → top 3 in every category → monthly crown award → footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf6ec,#120e1a);--bg2:light-dark(#f1ead8,#1b1626);--card:light-dark(#ffffff,#221c30);
+--ink:light-dark(#1a1424,#f6f0e2);--mute:light-dark(#6b6175,#a99fb8);--line:light-dark(#e4dcc8,#2f2840);
+--gold:light-dark(#b8860b,#f2c14e);--gold2:light-dark(#8a6200,#ffd978);--up:light-dark(#1f8a4c,#5fd38d);--down:light-dark(#c0392b,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html[lang=ar] body{font-family:Tajawal,Inter,sans-serif}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:120px}
+a{color:inherit}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;padding:12px max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-inline-end:auto}
+.logo b{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:.5px}
+.logo b span{color:var(--gold)}
+.logo svg{width:34px;height:34px}
+.lang{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.cats{display:flex;gap:6px;padding:0 max(5vw,16px) 10px;max-width:1340px;margin:0 auto}
+.cats button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:none;cursor:pointer;font-weight:600;color:var(--mute)}
+.cats button[aria-pressed=true]{background:var(--gold);color:#1a1424}
+.cats button:hover:not([aria-pressed=true]){border-color:var(--line);color:var(--ink)}
+
+.head{display:flex;flex-wrap:wrap;align-items:end;gap:16px 24px;margin-bottom:24px}
+h1{font:400 clamp(40px,6vw,64px)/1 'Bebas Neue',sans-serif;margin:0;text-wrap:balance;letter-spacing:.5px}
+html[lang=ar] h1,html[lang=ar] h2{font-family:Tajawal,sans-serif;font-weight:800;letter-spacing:0;line-height:1.15}
+html[lang=ar] h1{font-size:clamp(32px,5vw,50px)}
+.head p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-inline-start:auto}
+.seg{display:flex;background:var(--bg2);border-radius:999px;padding:4px}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:none;cursor:pointer;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+select{min-height:48px;font-size:16px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+
+.board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
+.crown{position:relative;border-radius:24px;padding:28px;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--gold) 30%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.crown .rk{font:400 120px/0.8 'Bebas Neue',sans-serif;color:var(--gold)}
+.crown svg.c{position:absolute;inset-inline-end:20px;top:18px;width:120px;height:96px;filter:drop-shadow(0 8px 18px #0005)}
+.thumb{border-radius:16px;display:grid;place-items:center;font:400 34px 'Bebas Neue',sans-serif;color:#fff;text-shadow:0 2px 8px #0006}
+.crown .thumb{aspect-ratio:16/10;font-size:64px}
+.crown h3{font-size:26px;line-height:1.15;margin:0}
+.crown .by{color:var(--mute)}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big strong{font:400 52px/1 'Bebas Neue',sans-serif}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bg2);white-space:nowrap}
+.tag.up{color:var(--up)}.tag.down{color:var(--down)}.tag.new{color:#1a1424;background:var(--gold)}
+
+ol.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:48px 56px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);animation:rise .45s both}
+.list .n{font:400 34px/1 'Bebas Neue',sans-serif;color:var(--mute);text-align:center}
+.list .thumb{width:56px;height:56px;font-size:22px;border-radius:12px}
+.list .t{font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .s{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .m{text-align:end;white-space:nowrap}
+.list .m b{display:block;font-variant-numeric:tabular-nums}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.list li{animation:none}}
+
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+h2{font:400 clamp(32px,4vw,44px)/1.05 'Bebas Neue',sans-serif;margin:0 0 6px;letter-spacing:.5px}
+.sub{color:var(--mute);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.mini header{position:static;background:none;border:0;backdrop-filter:none;display:flex;justify-content:space-between;align-items:center}
+.mini h3{margin:0;font-size:18px}
+.mini button{min-height:44px;border:0;background:none;color:var(--gold2);font-weight:700;cursor:pointer;padding:0 4px}
+.mini ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.mini li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center}
+.mini li i{font:400 22px 'Bebas Neue',sans-serif;font-style:normal;color:var(--gold)}
+.mini li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.mini li small{color:var(--mute);font-variant-numeric:tabular-nums}
+
+.award{background:var(--bg2)}
+.aw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.plaque{width:100%;max-width:420px;margin-inline:auto;display:block}
+.steps{display:grid;gap:12px;margin:20px 0 0;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps li b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#1a1424;display:grid;place-items:center;font-size:15px}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.kinds span{padding:6px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));font-weight:600;font-size:14px}
+
+footer{border-top:1px solid var(--line)}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
+.foot h4{margin:0 0 10px;font-size:15px}
+.foot p,.foot li{color:var(--mute);font-size:15px}
+.foot ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.copy{margin-top:28px;font-size:13px;color:var(--mute)}
+
+.slot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1.5px dashed color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:16px;padding:10px 16px;color:var(--mute);font-size:14px}
+.slot b{color:var(--ink);font-weight:700}
+.slot .lg{display:grid;place-items:center;min-width:96px;height:36px;padding:0 12px;border-radius:10px;background:var(--bg2);font-weight:800;color:var(--ink);letter-spacing:.3px}
+.slot a{margin-inline-start:auto;color:var(--gold2);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.slot.on{border-style:solid}
+.pres{margin-bottom:18px}
+.pcat{margin-top:12px}
+.event{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;min-height:120px;padding:22px 26px;border-radius:24px;border:1.5px dashed color-mix(in srgb,var(--gold) 55%,var(--line));background:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--gold) 6%,transparent) 14px 28px)}
+.event h3{margin:0 0 4px;font-size:20px}.event p{margin:0;color:var(--mute)}
+.event a{min-height:48px;display:inline-flex;align-items:center;padding:0 20px;border-radius:999px;background:var(--gold);color:#1a1424;font-weight:800;text-decoration:none;white-space:nowrap}
+.award .slot{margin-top:18px}
+.partners{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line);align-items:center}
+.partners h4{margin:0;margin-inline-end:8px;font-size:15px}
+.partners span{display:grid;place-items:center;min-width:110px;height:40px;padding:0 14px;border-radius:10px;border:1.5px dashed var(--line);color:var(--mute);font-size:13px}
+.partners span.on{border-style:solid;color:var(--ink);font-weight:800}
+.view{display:none}.view.on{display:block}
+html[lang=en] [data-l=ar],html[lang=ar] [data-l=en]{display:none}
+.why{font-size:15px;line-height:1.5;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,transparent);border-inline-start:3px solid var(--gold)}
+.why b{display:block;font-size:13px;color:var(--gold2);margin-bottom:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.pri{background:var(--gold);color:#1a1424;border-color:var(--gold)}
+.list li{cursor:pointer}.list li:hover{border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}
+.how{color:var(--gold2);font-weight:700;text-decoration:none;white-space:nowrap}
+dialog{border:0;padding:0;border-radius:24px;background:var(--card);color:var(--ink);width:min(560px,94vw);max-height:92vh;box-shadow:0 30px 80px #0008}
+dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}
+.dlg{padding:24px;display:grid;gap:16px}
+.dlg header{position:static;display:flex;justify-content:space-between;align-items:center;background:none;border:0;backdrop-filter:none}
+.dlg h3{margin:0;font-size:22px}
+.x{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-size:20px}
+.prof{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
+.prof .thumb{width:96px;height:96px;font-size:40px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stats div{background:var(--bg2);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font:400 32px/1 'Bebas Neue',sans-serif;color:var(--gold)}
+.stats span{font-size:12px;color:var(--mute)}
+.hist{display:flex;align-items:flex-end;gap:4px;height:90px;padding:8px;background:var(--bg2);border-radius:14px}
+.hist i{flex:1;border-radius:4px 4px 0 0;background:var(--gold);opacity:.85;min-height:4px}
+.cap{font-size:13px;color:var(--mute);margin:-8px 0 0}
+#cv{width:100%;max-width:260px;aspect-ratio:9/16;margin:0 auto;display:block;border-radius:16px;box-shadow:0 10px 30px #0006}
+.page{max-width:820px}
+.page h1{margin-bottom:14px}
+.page h2{font-size:28px;margin:30px 0 8px}
+html[lang=ar] .page h2{font-size:24px}
+.page p,.page li{color:var(--ink);opacity:.9}
+.page .back{display:inline-flex;min-height:44px;align-items:center;color:var(--gold2);font-weight:700;text-decoration:none;margin-bottom:10px}
+.badge{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:18px 0}
+.badge svg{width:280px;max-width:100%}
+pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-space:pre-wrap}
+.cbox{display:grid;gap:10px}
+.mail{font-size:22px;font-weight:700;color:var(--gold2)}
+@media(max-width:600px){.ctrl{flex-direction:column;align-items:stretch}.ctrl select{width:100%}.seg button{flex:1;white-space:nowrap;padding:0 10px}.slot.pcat:not(.on){display:none}}
+.crown .rk,.mini li i{color:var(--gold2)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.event{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.board,.aw{grid-template-columns:minmax(0,1fr)}.foot{grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}}
+@media(max-width:600px){.list li{grid-template-columns:34px 46px minmax(0,1fr) auto;gap:10px;padding:8px 10px}.list .thumb{width:46px;height:46px}.list .n{font-size:28px}.crown .rk{font-size:90px}.crown svg.c{width:90px;height:72px}.ctrl{margin-inline-start:0;width:100%}.ctrl select{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <a class="logo" href="#reels" aria-label="The Top Trend">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 30 L8 12 L15 20 L20 8 L25 20 L32 12 L35 30 Z" fill="var(--gold)"/><rect x="5" y="31" width="30" height="5" rx="1.5" fill="var(--gold2)"/><circle cx="20" cy="8" r="2.6" fill="var(--gold2)"/></svg>
+      <b>The <span>Top</span> Trend</b>
+    </a>
+    <button class="lang" id="lang" type="button">عربي</button>
+  </div>
+  <nav class="cats scroll" id="cats" aria-label="Categories"></nav>
+</header>
+
+<main id="home" class="view on">
+  <section class="band"><div class="wrap">
+    <div class="slot pres" id="pMain"></div>
+    <div class="head">
+      <div>
+        <h1 id="title"></h1>
+        <p id="lead"></p>
+        <p style="margin:6px 0 0"><a class="how" href="#method" id="howL"></a></p>
+        <div class="slot pcat" id="pCat"></div>
+      </div>
+      <div class="ctrl">
+        <div class="seg" role="group" id="period"></div>
+        <select id="region" aria-label="Region"></select>
+      </div>
+    </div>
+    <div class="board">
+      <article class="crown" id="one"></article>
+      <ol class="list" id="list" start="2"></ol>
+    </div>
+    <div class="acts" style="margin-top:16px"><button class="btn pri" type="button" id="shareB"></button></div>
+    <p class="note" id="demo"></p>
+  </div></section>
+
+  <section class="band" style="padding-block:0"><div class="wrap"><div class="event" id="pEvent"></div></div></section>
+
+  <section class="band"><div class="wrap">
+    <h2 id="allT"></h2>
+    <p class="sub" id="allS"></p>
+    <div class="grid" id="grid"></div>
+  </div></section>
+
+  <section class="band award" id="award"><div class="wrap aw">
+    <svg class="plaque" viewBox="0 0 400 420" role="img" aria-label="The Trend Crown award plaque">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a1"/><stop offset=".5" stop-color="#e0a92b"/><stop offset="1" stop-color="#9a6a08"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2238"/><stop offset="1" stop-color="#120e1a"/></linearGradient>
+      </defs>
+      <ellipse cx="200" cy="400" rx="150" ry="14" fill="#000" opacity=".25"/>
+      <rect x="70" y="40" width="260" height="340" rx="22" fill="url(#g1)"/>
+      <rect x="84" y="54" width="232" height="312" rx="14" fill="url(#g2)"/>
+      <path d="M130 170 L142 96 L172 132 L200 80 L228 132 L258 96 L270 170 Z" fill="url(#g1)"/>
+      <rect x="130" y="176" width="140" height="18" rx="5" fill="url(#g1)"/>
+      <circle cx="200" cy="80" r="9" fill="#ffe7a1"/><circle cx="142" cy="96" r="7" fill="#ffe7a1"/><circle cx="258" cy="96" r="7" fill="#ffe7a1"/>
+      <text x="200" y="240" text-anchor="middle" fill="#f2c14e" font-family="Bebas Neue" font-size="40" letter-spacing="1" textLength="216" lengthAdjust="spacingAndGlyphs" id="plT">THE TREND CROWN</text>
+      <text x="200" y="272" text-anchor="middle" fill="#f6f0e2" font-family="Inter" font-size="15" id="plS">#1 Worldwide · Reel of the Month</text>
+      <line x1="140" y1="296" x2="260" y2="296" stroke="#f2c14e" stroke-opacity=".5"/>
+      <text x="200" y="326" text-anchor="middle" fill="#a99fb8" font-family="Inter" font-size="13">thetoptrend.com</text>
+    </svg>
+    <div>
+      <h2 id="awT"></h2>
+      <p class="sub" id="awS" style="margin-bottom:0"></p>
+      <ol class="steps" id="steps"></ol>
+      <div class="slot" id="pAward"></div>
+      <div class="kinds" id="kinds"></div>
+    </div>
+  </div></section>
+</main>
+
+
+<section id="v-method" class="view band"><div class="wrap page">
+ <a class="back" href="#reels" data-l="en">← Back to rankings</a><a class="back" href="#reels" data-l="ar">→ العودة للترتيب</a>
+ <div data-l="en">
+  <h1>How we rank</h1>
+  <p>Every list on The Top Trend is built from official and public data sources, listed below. No one can pay to change a ranking — not creators, not sponsors.</p>
+  <h2>Sources</h2>
+  <ul><li><b>Reels:</b> Instagram's official API — public view counts, where the API provides them, for creator and business accounts we track, plus Instagram's own "top posts" for selected hashtags.</li><li><b>YouTube:</b> the official YouTube Data API "most popular" chart for each country.</li><li><b>Songs:</b> Apple Music's public "most played" chart in each country.</li><li><b>Movies, series, actors, footballers, clubs:</b> Wikipedia page views and Wikidata — a public measure of how many people look each one up.</li><li><b>Followers:</b> follower counts from the official Instagram API, recorded several times a day (coming soon).</li></ul>
+  <h2>How often</h2><p>Lists refresh every few hours. "24 hours", "7 days" and "30 days" cover the last day, the last 7 days and the last 30 days.</p>
+  <h2>Fair play</h2><p>We check the ratio of views to likes and comments, and sudden spikes from suspicious sources. Content that looks boosted with fake views is reviewed, may be excluded from the lists, and can't win The Trend Crown.</p>
+  <h2>What we don't see</h2><p>Private accounts and some personal accounts aren't available through official APIs, so a viral video from one of them may be missing. We grow the list of tracked accounts every week.</p>
+ </div>
+ <div data-l="ar">
+  <h1>كيف نحسب الترتيب</h1>
+  <p>كل قائمة على "الترند الأول" مبنية على مصادر بيانات رسمية وعامة مذكورة أدناه. لا أحد يستطيع الدفع لتغيير الترتيب — لا صنّاع المحتوى ولا الرعاة.</p>
+  <h2>المصادر</h2>
+  <ul><li><b>الريلز:</b> واجهة إنستغرام الرسمية — عدد المشاهدات العام، حيث تتيحه الواجهة، لحسابات صنّاع المحتوى والأعمال التي نتابعها، إضافة إلى "أفضل المنشورات" التي يحددها إنستغرام لهاشتاقات مختارة.</li><li><b>يوتيوب:</b> قائمة "الأكثر شعبية" الرسمية لكل دولة عبر YouTube Data API.</li><li><b>الأغاني:</b> قائمة "الأكثر تشغيلاً" العامة من Apple Music في كل دولة.</li><li><b>الأفلام والمسلسلات والممثلون ولاعبو كرة القدم والأندية:</b> عدد زيارات صفحاتهم على ويكيبيديا وبيانات Wikidata — مقياس عام لعدد من يبحثون عن كل منهم.</li><li><b>المتابعون:</b> أعداد المتابعين من واجهة إنستغرام الرسمية، تُسجَّل عدة مرات يومياً (قريباً).</li></ul>
+  <h2>كل كم يتحدّث؟</h2><p>تتحدّث القوائم كل بضع ساعات. "آخر 24 ساعة" و"آخر 7 أيام" و"آخر 30 يوماً" تغطي آخر يوم وآخر 7 أيام وآخر 30 يوماً.</p>
+  <h2>اللعب النظيف</h2><p>نراقب نسبة المشاهدات إلى الإعجابات والتعليقات، والارتفاعات المفاجئة من مصادر مشبوهة. أي محتوى يبدو أن مشاهداته وهمية يخضع للمراجعة وقد يُستبعد من القوائم، ولا يحق له الفوز بتاج الترند.</p>
+  <h2>ما لا نراه</h2><p>الحسابات الخاصة وبعض الحسابات الشخصية غير متاحة عبر الواجهات الرسمية، لذلك قد يفوتنا فيديو منتشر من أحدها. نوسّع قائمة الحسابات المتابَعة كل أسبوع.</p>
+ </div>
+</div></section>
+
+<section id="v-creators" class="view band"><div class="wrap page">
+ <a class="back" href="#reels" data-l="en">← Back to rankings</a><a class="back" href="#reels" data-l="ar">→ العودة للترتيب</a>
+ <div data-l="en"><h1>For creators</h1><p>Made the Top 10? Show it. Add the official badge to your link-in-bio page or website — it links back to your live ranking.</p></div>
+ <div data-l="ar"><h1>لصنّاع المحتوى</h1><p>دخلت أفضل 10؟ اعرضها! أضف الشارة الرسمية إلى صفحة الروابط في البايو أو موقعك — وهي تربط مباشرة بترتيبك الحالي.</p></div>
+ <div class="badge">
+  <svg viewBox="0 0 280 84" role="img" aria-label="Featured on The Top Trend badge"><rect width="280" height="84" rx="16" fill="#120e1a"/><rect x="1" y="1" width="278" height="82" rx="15" fill="none" stroke="#f2c14e" stroke-opacity=".6"/><path d="M18 58 L22 28 L34 42 L42 22 L50 42 L62 28 L66 58 Z" fill="#f2c14e"/><rect x="18" y="60" width="48" height="6" rx="2" fill="#ffd978"/><text x="80" y="36" fill="#a99fb8" font-family="Inter" font-size="12">FEATURED ON</text><text x="80" y="62" fill="#f6f0e2" font-family="Bebas Neue" font-size="28" letter-spacing=".5">THE TOP TREND</text></svg>
+ </div>
+ <pre id="code">&lt;a href="https://thetoptrend.com"&gt;&lt;img src="https://thetoptrend.com/badge.svg" alt="Featured on The Top Trend" width="280"&gt;&lt;/a&gt;</pre>
+ <div class="acts"><button class="btn pri" type="button" id="copyB"><span data-l="en">Copy code</span><span data-l="ar">نسخ الكود</span></button><span id="copied" class="cap" style="margin:0;align-self:center"></span></div>
+ <div data-l="en"><h2>The Trend Crown</h2><p>Every month the #1 reel worldwide, the #1 in each country and category, and the fastest-rising creator win The Trend Crown. Winners are contacted directly by our team — we never ask for payment.</p></div>
+ <div data-l="ar"><h2>تاج الترند</h2><p>كل شهر يفوز بتاج الترند صاحب الريل الأول عالمياً، والأول في كل دولة وكل قسم، والنجم الأسرع صعوداً. فريقنا يتواصل مع الفائزين مباشرة — ولا نطلب أي مبلغ أبداً.</p></div>
+</div></section>
+
+<section id="v-about" class="view band"><div class="wrap page">
+ <a class="back" href="#reels" data-l="en">← Back to rankings</a><a class="back" href="#reels" data-l="ar">→ العودة للترتيب</a>
+ <div data-l="en"><h1>About The Top Trend</h1><p>The Top Trend brings the world's trends into one place: the most-watched reels and videos, the top songs, movies, series, actors and football players — worldwide and in 20 countries, in English and Arabic.</p><p>Our rankings come from official and public data sources and refresh every few hours. Each month we award The Trend Crown to the creators who led the world.</p><p>The Top Trend is an independent site and is not affiliated with Instagram, Meta, YouTube, Google or any music or film platform.</p></div>
+ <div data-l="ar"><h1>من نحن</h1><p>"الترند الأول" يجمع ترندات العالم في مكان واحد: أكثر الريلز والفيديوهات مشاهدة، وأفضل الأغاني والأفلام والمسلسلات والممثلين ولاعبي كرة القدم — عالمياً وفي 20 دولة، بالعربية والإنجليزية.</p><p>ترتيبنا مبني على مصادر بيانات رسمية وعامة ويتحدّث كل بضع ساعات. وكل شهر نمنح "تاج الترند" لصنّاع المحتوى الذين تصدّروا العالم.</p><p>"الترند الأول" موقع مستقل ولا يتبع إنستغرام أو ميتا أو يوتيوب أو جوجل أو أي منصة موسيقى أو أفلام.</p></div>
+</div></section>
+
+<section id="v-contact" class="view band"><div class="wrap page">
+ <a class="back" href="#reels" data-l="en">← Back to rankings</a><a class="back" href="#reels" data-l="ar">→ العودة للترتيب</a>
+ <div data-l="en"><h1>Contact</h1><p>Partnerships and sponsorship, press, creators, or a request to remove content — write to us:</p></div>
+ <div data-l="ar"><h1>تواصل معنا</h1><p>للشراكات والرعاية، أو الصحافة، أو صنّاع المحتوى، أو طلب إزالة محتوى — راسلنا على:</p></div>
+ <p class="mail">contact@thetoptrend.com</p>
+ <div class="acts"><a class="btn pri" href="mailto:contact@thetoptrend.com"><span data-l="en">Send an email</span><span data-l="ar">أرسل إيميل</span></a></div>
+</div></section>
+
+<section id="v-privacy" class="view band"><div class="wrap page">
+ <a class="back" href="#reels" data-l="en">← Back to rankings</a><a class="back" href="#reels" data-l="ar">→ العودة للترتيب</a>
+ <div data-l="en">
+  <h1>Privacy policy</h1><p class="cap" style="margin:0">Last updated: November 2026</p>
+  <h2>Who we are</h2><p>The Top Trend (thetoptrend.com) publishes rankings of popular public content. Contact: contact@thetoptrend.com.</p>
+  <h2>Data about public content</h2><p>We use official platform APIs (such as Instagram and YouTube) to read public information about public posts and accounts — for example view counts, titles and account names. We don't access private accounts, private messages or any non-public data. When we show videos, we use only the platforms' official embeds.</p>
+  <h2>YouTube API Services</h2><p>The Top Trend uses YouTube API Services. By using the site you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>; see the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+  <h2>Data about visitors</h2><p>We don't require accounts. We may use privacy-friendly analytics (pages visited, approximate country, device type) to improve the site. Where the law requires it, we ask for your consent first. Your language and filter choices are stored only in your own browser.</p>
+  <h2>Cookies and advertising</h2><p>We may show ads from advertising partners, who can use cookies according to their own policies. Where the law requires it, we ask for your consent first.</p>
+  <h2>Embedded content</h2><p>Embedded videos from Instagram, YouTube and other platforms are governed by those platforms' privacy policies.</p>
+  <h2>Your rights and removal requests</h2><p>Creators can ask us to remove their content or account from our rankings at any time by emailing contact@thetoptrend.com. We aim to act on requests within 7 days and remove the content and the data we hold about it.</p>
+  <h2>Changes</h2><p>We'll post any changes to this policy on this page.</p>
+ </div>
+ <div data-l="ar">
+  <h1>سياسة الخصوصية</h1><p class="cap" style="margin:0">آخر تحديث: نوفمبر 2026</p>
+  <h2>من نحن</h2><p>"الترند الأول" (thetoptrend.com) ينشر ترتيبات للمحتوى العام الأكثر انتشاراً. للتواصل: contact@thetoptrend.com.</p>
+  <h2>بيانات المحتوى العام</h2><p>نستخدم الواجهات الرسمية للمنصات (مثل إنستغرام ويوتيوب) لقراءة معلومات عامة عن المنشورات والحسابات العامة — مثل عدد المشاهدات والعناوين وأسماء الحسابات. لا نصل إلى الحسابات الخاصة أو الرسائل أو أي بيانات غير عامة، وعندما نعرض فيديوهات نستخدم فقط أدوات التضمين الرسمية للمنصات.</p>
+  <h2>خدمات YouTube API</h2><p>يستخدم "الترند الأول" خدمات YouTube API. باستخدامك الموقع فإنك توافق على <a href="https://www.youtube.com/t/terms">شروط خدمة يوتيوب</a>، وراجع <a href="https://policies.google.com/privacy">سياسة خصوصية جوجل</a>.</p>
+  <h2>بيانات الزوار</h2><p>لا نطلب إنشاء حساب. قد نستخدم أدوات إحصاء تحترم الخصوصية (الصفحات، الدولة التقريبية، نوع الجهاز) لتحسين الموقع، ونطلب موافقتك أولاً حيث يتطلب القانون ذلك. اختياراتك للغة والفلاتر تُحفظ في متصفحك فقط.</p>
+  <h2>ملفات الكوكيز والإعلانات</h2><p>قد نعرض إعلانات من شركاء إعلانيين يستخدمون الكوكيز حسب سياساتهم. وحيث يتطلب القانون، نطلب موافقتك أولاً.</p>
+  <h2>المحتوى المضمّن</h2><p>الفيديوهات المضمّنة من إنستغرام ويوتيوب وغيرها تخضع لسياسات الخصوصية الخاصة بتلك المنصات.</p>
+  <h2>حقوقك وطلبات الإزالة</h2><p>يمكن لصنّاع المحتوى طلب إزالة محتواهم أو حسابهم من ترتيبنا في أي وقت عبر contact@thetoptrend.com. نسعى لتنفيذ الطلب خلال 7 أيام وإزالة المحتوى والبيانات التي لدينا عنه.</p>
+  <h2>التعديلات</h2><p>أي تعديل على هذه السياسة سيُنشر في هذه الصفحة.</p>
+ </div>
+</div></section>
+
+<dialog id="dlg"><div class="dlg" id="dlgB"></div></dialog>
+
+<footer class="band"><div class="wrap">
+  <div class="foot">
+    <div><h4>The Top Trend</h4><p id="about"></p></div>
+    <div><h4 id="srcT"></h4><ul id="srcs"></ul></div>
+    <div><h4 id="moreT"></h4><ul id="more"></ul></div>
+  </div>
+  <div class="partners" id="partners"></div>
+  <p class="copy">© 2026 TheTopTrend.com</p>
+</div></footer>
+
+<script>
+{
+const T={
+en:{dir:'ltr',other:'عربي',p24:'24 hours',p7:'7 days',pM:'30 days',world:'Worldwide',
+title:(c,k)=>k==='followers'?'Top 10 Most followed':`Top 10 ${c}`,lead:(r,p)=>`${r} · ${p}. Ranked by views from official platform data, updated every few hours.`,
+demo:'Sample data — this is a design preview; real rankings appear once the data sources are connected.',
+allT:'Top 3 in the other categories',allS:'One glance at what the world is watching, streaming and searching right now.',see:'See top 10',
+awT:'The Trend Crown',awS:'Every month, the #1 reel worldwide, the #1 in each country and category, and the fastest-rising creator win The Trend Crown — a gold-finish plaque for the top winners and an official digital badge for all.',
+steps:['We track views on official data every day of the month.','On the 1st, the #1 reel worldwide and the winners in each country are announced.','Winners receive their crown and share the moment with their followers.'],
+kinds:['#1 Worldwide','#1 in each country','Rising Star','#1 in each category'],
+about:'The world\'s trends in one place: the most-watched reels and videos, the top songs, movies, series, actors and football players — worldwide and country by country.',
+srcT:'Data sources',srcs:['YouTube Data API','Apple Music charts','Wikipedia & Wikidata','Instagram official API (soon)'],
+moreT:'More',more:['About us','Privacy policy','Contact','عربي'],
+new:'New',how:'How we rank →',det:'Stats & history',share:'Share this Top 10',why:'Why it\'s trending',close:'Close',
+dl:'Download image',sh:'Share',shareT:'Share as a story',shareN:'Story size (1080×1920), ready for Instagram, Snapchat and WhatsApp.',
+st:['Rank now','Best rank','Days in Top 10','Days at #1'],hist:'Rank over the last 14 days',sample:'Sample data',
+whys:{video:['Picked up by several big accounts in its first hours, then took off on Explore.','A remix of its sound sparked a wave of copies {r}.','Shared heavily in group chats after a viral news moment.','The comment section turned it into a challenge everyone wanted to join.'],
+ song:['A dance trend built on the chorus pushed it up the charts {r}.','Added to big playlists in its release week.','A live performance clip went viral and sent fans back to the song.'],
+ screen:['A strong opening weekend got people talking {r}.','A new trailer and a wave of reviews pushed searches up.','A big award nomination put it back in the spotlight.'],
+ sport:['A match-winning performance had fans searching {r}.','Transfer news put the name in every headline this week.','A viral goal clip spread far beyond football fans.']},
+fwhys:['A viral collab with a bigger account brought a wave of new followers.','A big match or premiere put them in the spotlight this week.','A trending reel sent new fans straight to the profile.','A surprise announcement got shared widely {r}.'],
+pg:['About us','How we rank','For creators','Privacy policy','Contact'],
+sp:{main:'Official partner',cat:c=>`Top 10 ${c} presented by`,award:'The Trend Crown presented by',foot:'Our partners',
+ open:'Your brand here',cta:'Become a partner',evT:'Event & campaign partner',evP:'Feature your brand across the site for a season, a tournament or a special event.',evC:'Sponsor this space'},
+cats:{reels:'Reels',rising:'Rising',youtube:'YouTube',songs:'Songs',movies:'Movies',series:'Series',actors:'Actors',players:'Footballers',clubs:'Football clubs',followers:'Most followed'},
+leadX:{reels:'Ranked by views gained in the period, from official Instagram data.',youtube:'24 hours: YouTube\'s official Most Popular chart (worldwide = on the chart in the most countries). 7 and 30 days: views gained by those videos.',songs:'Apple Music\'s most-played chart in each country; worldwide combines all 20 countries.',movies:'Ranked by Wikipedia page views: how many people look up each film.',series:'Ranked by Wikipedia page views: how many people look up each show.',actors:'Ranked by Wikipedia page views: how many people look up each actor.',players:'Ranked by Wikipedia page views: how many people look up each player.',followers:'Ranked by total followers on Instagram and YouTube, with followers gained in the period.',clubs:'Ranked by Wikipedia page views: how many people look up each club.',rising:'Ranked by growth speed: how fast videos on YouTube\'s Most Popular charts are gaining views.'},
+fhist:'Followers over the last 14 days',gain:'gained',
+unit:{rising:'growth',clubs:'page views',followers:'followers',reels:'views',youtube:'views',songs:'Apple Music',movies:'page views',series:'page views',actors:'page views',players:'page views'},
+ctry:'countries',upd:'Updated',arrows:'Arrows compare with the previous update',loading:'Loading the latest rankings…',soon:'Coming soon',empty:{insta:'Coming soon — waiting for Instagram\'s official data access.',hist:'This list fills in as our history builds up (up to 30 days of data).',none:'No data for this selection yet.'},open:{yt:'Watch on YouTube',ap:'Listen on Apple Music',wk:'Read on Wikipedia'},
+regions:{world:'Worldwide',us:'United States',in:'India',br:'Brazil',id:'Indonesia',mx:'Mexico',tr:'Türkiye',jp:'Japan',gb:'United Kingdom',de:'Germany',fr:'France',sa:'Saudi Arabia',ae:'UAE',eg:'Egypt',jo:'Jordan',iq:'Iraq',ma:'Morocco',kw:'Kuwait',qa:'Qatar',dz:'Algeria',lb:'Lebanon'},
+grpG:'Global',grpA:'Arab world'},
+ar:{dir:'rtl',other:'English',p24:'آخر 24 ساعة',p7:'آخر 7 أيام',pM:'آخر 30 يوماً',world:'العالم',
+title:(c,k)=>k==='rising'?'الأسرع صعوداً: أفضل 10':k==='followers'?'الأكثر متابعة: أفضل 10':`أفضل 10 ${c}`,lead:(r,p)=>`${r} · ${p}. الترتيب حسب المشاهدات من البيانات الرسمية للمنصات، ويتحدّث كل بضع ساعات.`,
+demo:'بيانات تجريبية — هذا عرض للتصميم، والترتيب الحقيقي يظهر بعد ربط مصادر البيانات.',
+allT:'أفضل 3 في الأقسام الأخرى',allS:'نظرة سريعة على ما يشاهده العالم ويسمعه ويبحث عنه الآن.',see:'أفضل 10',
+awT:'تاج الترند',awS:'كل شهر يفوز بـ"تاج الترند" صاحب الريل الأول عالمياً، والأول في كل دولة وكل قسم، والنجم الأسرع صعوداً — درع بلون ذهبي للفائزين الكبار وشارة رقمية رسمية للجميع.',
+steps:['نتابع المشاهدات من البيانات الرسمية كل يوم طوال الشهر.','في أول الشهر نعلن الريل الأول عالمياً والفائزين في كل دولة.','الفائزون يستلمون التاج ويشاركون اللحظة مع متابعيهم.'],
+kinds:['الأول عالمياً','الأول في كل دولة','النجم الصاعد','الأول في كل قسم'],
+about:'ترندات العالم في مكان واحد: أكثر الريلز والفيديوهات مشاهدة، وأفضل الأغاني والأفلام والمسلسلات والممثلين ولاعبي كرة القدم — عالمياً وفي كل دولة.',
+srcT:'مصادر البيانات',srcs:['YouTube Data API','تشارتات Apple Music','ويكيبيديا وWikidata','واجهة إنستغرام الرسمية (قريباً)'],
+moreT:'المزيد',more:['من نحن','سياسة الخصوصية','تواصل معنا','English'],
+new:'جديد',how:'كيف نحسب الترتيب ←',det:'الإحصائيات والتاريخ',share:'شارك هذه القائمة',why:'لماذا هو رائج؟',close:'إغلاق',
+dl:'تحميل الصورة',sh:'مشاركة',shareT:'شارك كستوري',shareN:'بمقاس الستوري (1080×1920)، جاهزة لإنستغرام وسناب شات وواتساب.',
+st:['المركز الحالي','أفضل مركز','أيام في التوب 10','أيام بالمركز الأول'],hist:'الترتيب خلال آخر 14 يوماً',sample:'بيانات تجريبية',
+whys:{video:['نشرته عدة حسابات كبيرة في أول ساعاته، ثم انطلق في صفحة الاستكشاف.','ريمكس للصوت المستخدم فيه أطلق موجة تقليد {r}.','انتشر بقوة في مجموعات الدردشة بعد حدث إخباري لافت.','قسم التعليقات حوّله إلى تحدٍّ يريد الجميع المشاركة فيه.'],
+ song:['ترند رقص على اللازمة رفعها في التشارتات {r}.','أُضيفت إلى قوائم تشغيل كبيرة في أسبوع إصدارها.','مقطع من أداء مباشر انتشر وأعاد المعجبين إلى الأغنية.'],
+ screen:['افتتاح قوي في شباك التذاكر جعل الناس يتحدثون عنه {r}.','إعلان تشويقي جديد وموجة مراجعات رفعت البحث عنه.','ترشيح لجائزة كبيرة أعاده إلى الأضواء.'],
+ sport:['أداء حاسم في مباراة جعل الجماهير تبحث عنه {r}.','أخبار الانتقالات وضعت اسمه في كل العناوين هذا الأسبوع.','مقطع هدف منتشر وصل إلى ما هو أبعد من جمهور كرة القدم.']},
+fwhys:['تعاون منتشر مع حساب أكبر جلب موجة متابعين جدد.','مباراة كبيرة أو عرض أول وضعه تحت الأضواء هذا الأسبوع.','ريل منتشر وجّه معجبين جدد مباشرة للحساب.','إعلان مفاجئ انتشر بقوة {r}.'],
+pg:['من نحن','كيف نحسب الترتيب','لصنّاع المحتوى','سياسة الخصوصية','تواصل معنا'],
+sp:{main:'الشريك الرسمي',cat:c=>`قسم ${c} برعاية`,award:'تاج الترند برعاية',foot:'شركاؤنا',
+ open:'مكان علامتك التجارية',cta:'كن شريكاً',evT:'شريك المناسبات والحملات',evP:'اعرض علامتك على الموقع لموسم معيّن أو بطولة أو مناسبة خاصة.',evC:'احجز هذه المساحة'},
+cats:{reels:'ريلز',rising:'الصاعدة',youtube:'يوتيوب',songs:'أغاني',movies:'أفلام',series:'مسلسلات',actors:'ممثلين',players:'لاعبي كرة القدم',clubs:'أندية كرة القدم',followers:'الأكثر متابعة'},
+leadX:{reels:'الترتيب حسب المشاهدات خلال الفترة، من بيانات إنستغرام الرسمية.',youtube:'آخر 24 ساعة: قائمة "الأكثر شعبية" الرسمية من يوتيوب (عالمياً = الموجود فيها في أكبر عدد من الدول). 7 و30 يوماً: المشاهدات الجديدة لتلك الفيديوهات.',songs:'قائمة الأكثر تشغيلاً على Apple Music في كل دولة؛ والعالمي يجمع الدول العشرين.',movies:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل فيلم.',series:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل مسلسل.',actors:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل ممثل.',players:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل لاعب.',followers:'الترتيب حسب إجمالي المتابعين على إنستغرام ويوتيوب، مع عدد المتابعين الجدد خلال الفترة.',clubs:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل نادٍ.',rising:'الترتيب حسب سرعة الانتشار: مدى سرعة زيادة مشاهدات فيديوهات قوائم "الأكثر شعبية" في يوتيوب.'},
+fhist:'المتابعون خلال آخر 14 يوماً',gain:'زيادة',
+unit:{rising:'نمو',clubs:'زيارة',followers:'متابع',reels:'مشاهدة',youtube:'مشاهدة',songs:'Apple Music',movies:'زيارة',series:'زيارة',actors:'زيارة',players:'زيارة'},
+ctry:'دول',upd:'آخر تحديث',arrows:'الأسهم مقارنة بالتحديث السابق',loading:'جارٍ تحميل أحدث الترتيبات…',soon:'قريباً',empty:{insta:'قريباً — بانتظار صلاحية بيانات إنستغرام الرسمية.',hist:'تكتمل هذه القائمة مع تراكم البيانات (حتى 30 يوماً).',none:'لا توجد بيانات لهذا الاختيار بعد.'},open:{yt:'شاهد على يوتيوب',ap:'استمع على Apple Music',wk:'اقرأ على ويكيبيديا'},
+regions:{world:'العالم',us:'أمريكا',in:'الهند',br:'البرازيل',id:'إندونيسيا',mx:'المكسيك',tr:'تركيا',jp:'اليابان',gb:'بريطانيا',de:'ألمانيا',fr:'فرنسا',sa:'السعودية',ae:'الإمارات',eg:'مصر',jo:'الأردن',iq:'العراق',ma:'المغرب',kw:'الكويت',qa:'قطر',dz:'الجزائر',lb:'لبنان'},
+grpG:'دول عالمية',grpA:'دول عربية'}};
+
+const GLOBAL=['world','us','in','br','id','mx','tr','jp','gb','de','fr'],ARAB=['sa','ae','eg','jo','iq','ma','kw','qa','dz','lb'];
+const PAGES=['about','method','creators','privacy','contact'];
+const CATS=['reels','rising','youtube','songs','movies','series','actors','players','clubs','followers'];
+
+/* Fictional sample pools — no real people or works */
+const P={
+reels:{a:['Street chef flips 40 pancakes','Dog learns the doorbell','One-take dance in the rain','Grandma reacts to VR','Tiny house tour in 60s','Goal from the halfway line','Cat vs. cucumber, round 2','Wedding surprise flash mob','Sunrise over the dunes','Kid explains the moon'],
+ ar:['شيف الشارع يقلب ٤٠ فطيرة','كلب يتعلم جرس الباب','رقصة بلقطة وحدة تحت المطر','ردة فعل جدتي على الواقع الافتراضي','جولة في بيت صغير بدقيقة','هدف من نص الملعب','قطة ضد خيارة، الجولة الثانية','مفاجأة عرس جماعية','شروق الشمس على الكثبان','طفل يشرح القمر'],
+ b:['@lunakitchen','@pawsandplay','@mira.moves','@nanavibes','@smallspaces','@goalfactory','@whiskerworld','@joyfulday','@desertlens','@littleprof']},
+youtube:{a:['I built a boat from bottles','24 hours in a silent city','Testing every street food','The fastest car I ever drove','We rebuilt my old school','Can you survive on $1 a day?','The biggest LEGO tower','Night train across the desert','My first marathon','Reacting to my old videos'],
+ b:['Rami Builds','Quiet Atlas','Taste Route','Gear Pulse','Fixit Crew','Budget Brothers','Brick Lab','Rail Stories','Run With Lea','Old Me Show']},
+songs:{a:['Midnight Signal','Golden Hour Again','Paper Moons','Falling Upward','City of Lights','Slow Burn','Electric Heart','Home Tonight','Sahara Sky','Never Enough'],
+ b:['Nova Lane','Kai Rivers','Luma','The Northern Echo','Sami K','Yara Moon','DJ Orbit','Lila & June','Omar Vale','Aria Stone']},
+movies:{a:['The Last Lighthouse','Echoes of Mars','Silent Harbor','Kingdom of Glass','Night Runner','The Paper Crown','Under Neon Rain','Desert Wind','The Long Return','Iron Garden'],b:['Drama','Sci-fi','Thriller','Fantasy','Action','Comedy','Mystery','Adventure','Drama','Action']},
+series:{a:['Hollow Bay','The Seventh Floor','Saltwater Kings','Ghost Signal','Family Business','Red Orchard','North Station','The Quiet Season','Atlas High','Streetlight'],b:['Season 2','Season 1','Season 3','Season 1','Season 4','Season 2','Season 1','Season 2','Season 1','Season 5']},
+actors:{a:['Elena Varga','Marcus Bell','Noor Haddad','Kenji Mori','Sofia Reyes','Adam Clarke','Leila Nasser','Theo Laurent','Priya Kapoor','Daniel Okafor'],b:['The Last Lighthouse','Night Runner','Hollow Bay','Kingdom of Glass','Under Neon Rain','Iron Garden','Family Business','Silent Harbor','Atlas High','Desert Wind']},
+clubs:{a:['Atlas FC','Northbridge United','Real Solano','Sporting Lisvale','Al Nojoom SC','Inter Castello','Rivermouth City','Olympique Varenne','Deportivo Sierra','Kingsport Athletic'],b:['England','England','Spain','Portugal','Saudi Arabia','Italy','England','France','Spain','USA']},
+followers:{a:['Aria Stone','Kai Rivers','Elena Varga','Luca Ferretti','Yara Moon','Marcus Bell','Omar Vale','Sofia Reyes','Nova Lane','Youssef Amrani'],b:['Instagram','Instagram','Instagram','Instagram','YouTube','Instagram','YouTube','Instagram','YouTube','Instagram']},
+rising:{a:['One-take dance in the rain','Paper Moons','We rebuilt my old school','Grandma reacts to VR','Golden Hour Again','Night train across the desert','Tiny house tour in 60s','Sahara Sky','Kid explains the moon','The biggest LEGO tower'],
+ ar:['رقصة بلقطة وحدة تحت المطر','Paper Moons','We rebuilt my old school','ردة فعل جدتي على الواقع الافتراضي','Golden Hour Again','Night train across the desert','جولة في بيت صغير بدقيقة','Sahara Sky','طفل يشرح القمر','The biggest LEGO tower'],
+ b:['Reel · @mira.moves','Song · Luma','YouTube · Fixit Crew','Reel · @nanavibes','Song · Kai Rivers','YouTube · Rail Stories','Reel · @smallspaces','Song · Omar Vale','Reel · @littleprof','YouTube · Brick Lab']},
+players:{a:['Luca Ferretti','Youssef Amrani','Diego Salas','Kwame Mensah','Jonas Weber','Rafael Costa','Omar Fathi','Mateo Ruiz','Ethan Hale','Karim Bensaid'],b:['Forward','Midfielder','Winger','Forward','Defender','Midfielder','Forward','Winger','Goalkeeper','Midfielder']}};
+
+/* Sponsor slots — fill name, url and optional dates (YYYY-MM-DD). Empty = shows "Become a partner". */
+const SPONSORS={
+ main:{name:'',url:'',from:'',to:''},          // permanent / main partner
+ award:{name:'',url:'',from:'',to:''},         // The Trend Crown sponsor
+ event:{name:'',url:'',from:'',to:'',title:'',text:''}, // season / event campaign
+ cats:{reels:{},rising:{},youtube:{},songs:{},movies:{},series:{},actors:{},players:{},clubs:{},followers:{}}, // per-category
+ partners:[]                                     // footer logos: [{name,url}]
+};
+const live=s=>{if(!s||!s.name)return false;const d=new Date().toISOString().slice(0,10);return(!s.from||d>=s.from)&&(!s.to||d<=s.to)};
+const HUES=[[340,20],[260,300],[200,240],[30,60],[150,190],[10,330],[280,220],[45,15],[180,130],[300,350]];
+let st={lang:'en',cat:'youtube',per:'d',reg:'world'};
+try{const s=JSON.parse(localStorage.getItem('ttt')||'{}');Object.assign(st,s)}catch(e){}
+if(CATS.includes(location.hash.slice(1)))st.cat=location.hash.slice(1);
+
+function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+ return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;let t=(h>>>0)/4294967296;return t}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let LIVE=null;const RD={};
+function loadRegion(r){if(r in RD)return;RD[r]=null;fetch('/data/regions/'+r+'.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(d=>{RD[r]=d||{cats:{}};render()}).catch(()=>{RD[r]={cats:{}};render()})}
+function items(cat,reg,per){
+ if(LIVE){const d=RD[reg];if(!d)return null;const l=d.cats?.[cat]?.[per]||[];const ar=st.lang==='ar';
+  return l.map((x,i)=>({...x,k:i%10,t:ar&&x.ta?x.ta:x.t,b:ar&&x.ba?x.ba:x.b,d:x.d||{c:''}}))}
+ const r=rng(cat+reg+per),pool=P[cat],idx=[...Array(10).keys()].sort(()=>r()-.5);
+ const arab=ARAB.includes(reg)&&st.lang==='ar'&&pool.ar;
+ const f=per==='d'?1:per==='w'?5:15;
+ const base={reels:60e6*f,youtube:25e6*f,songs:9e6*f,movies:9800,series:9400,actors:2.4e6*f,players:1.8e6*f,clubs:160e6,followers:640e6,rising:6e6*f}[cat];
+ const scale=cat==='clubs'?1:reg==='world'?1:(cat==='followers'?0.08+r()*0.2:0.05+r()*0.2);
+ if(cat==='rising'){let g=900+r()*600;return idx.map((k,i)=>{g=g*(0.7+r()*0.2);return{t:(arab?pool.ar:pool.a)[k],b:pool.b[k],v:Math.round(base*scale*(0.3+r())),g:Math.round(g),k,d:{c:'new'}}})}
+ if(cat==='followers'||cat==='clubs'){const r0=rng(cat+reg),ix=[...Array(10).keys()].sort(()=>r0()-.5),sc=reg==='world'?1:0.04+r0()*0.2;let fv=base*sc;return ix.map((k,i)=>{fv=fv*(0.8+r0()*0.12);const gp=(per==='d'?0.001:per==='w'?0.006:0.025)*(0.4+r()*1.6);return{t:pool.a[k],b:pool.b[k],v:Math.round(fv),g:Math.round(fv*gp),k,d:{c:'g'}}})}
+ let v=base*scale*(0.85+r()*0.3);
+ return idx.map((k,i)=>{v=v*(0.72+r()*0.2);const m=r();
+  return{t:(arab?pool.ar:pool.a)[k],b:pool.b[k],v:Math.round(v),k,
+   d:m<.18?{c:'new'}:m<.62?{c:'up',n:1+Math.floor(r()*5)}:m<.85?{c:'down',n:1+Math.floor(r()*4)}:{c:'',n:0}}})}
+function fmt(n,cat){if(n==null)return '';
+ return new Intl.NumberFormat(st.lang==='ar'?'ar':'en',{notation:'compact',maximumFractionDigits:1}).format(n)}
+function thumb(it,big){if(it.img)return `<div class="thumb" style="background:#1b1626"><img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></div>`;const h=HUES[it.k];const init=it.t.replace(/^@/,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('');
+ return `<div class="thumb" style="background:linear-gradient(135deg,hsl(${h[0]} 70% 55%),hsl(${h[1]} 65% 30%))">${esc(init)}</div>`}
+function tg(it,L){if(it.d.c==='g'&&it.g==null)return '';if(it.d.c==='g')return`<span class="tag up">+${fmt(it.g)}</span>`;if(it.g&&st.cat==='rising')return`<span class="tag up">▲ ${Number(it.g)}%</span>`;return tag(it.d,L)}
+function tag(d,L){if(d.c==='new')return`<span class="tag new">${L.new}</span>`;
+ if(d.c==='up')return`<span class="tag up">▲ ${Number(d.n)}</span>`;if(d.c==='down')return`<span class="tag down">▼ ${Number(d.n)}</span>`;return`<span class="tag">–</span>`}
+
+const $=id=>document.getElementById(id);
+let CUR=[];
+function why(it,L,rn){if(LIVE)return (it.why&&(it.why[st.lang]||it.why.en))||'';const r=rng('w'+it.t),c=st.cat,G={songs:'song',movies:'screen',series:'screen',actors:'screen',players:'sport',clubs:'sport'};
+ const W=c==='followers'?L.fwhys:c==='rising'&&/^(Song|Reel|YouTube)/.test(it.b)?L.whys[/^Song/.test(it.b)?'song':'video']:L.whys[G[c]||'video'];
+ const where=st.reg==='world'?(st.lang==='ar'?'حول العالم':'around the world'):(st.lang==='ar'?'في '+rn:'in '+rn);
+ return W[Math.floor(r()*W.length)].replace('{r}',where)}
+function openDlg(html){$('dlgB').innerHTML=html;const d=$('dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function closeDlg(){const d=$('dlg');try{d.close()}catch(e){d.removeAttribute('open')}}
+function srcBtn(it,L){const u=it.url||'';const k=/youtube\./.test(u)?'yt':/apple\./.test(u)?'ap':'wk';return u?`<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">${esc(L.open[k])} ↗</a>`:''}
+function profile(i){const L=T[st.lang],it=CUR[i];
+ if(LIVE){const mv=st.cat==='rising'?'+'+Number(it.g)+'%':fmt(it.v,st.cat);
+  openDlg(`<header><h3>${esc(it.t)}</h3><button class="x" type="button" data-close aria-label="${esc(L.close)}">×</button></header>
+  <div class="prof">${thumb(it)}<div><b><bdi>${esc(it.b)}</bdi></b><div class="cap" style="margin:4px 0 0">#${i+1} · ${esc(L.regions[st.reg])} · ${esc(L.cats[st.cat])}${mv?' · '+mv+' '+esc(L.unit[st.cat]):''}</div></div></div>
+  <div class="why"><b>${esc(L.why)}</b>${esc(why(it,L,L.regions[st.reg]))}</div>
+  <div class="acts">${srcBtn(it,L)}</div>`);return}
+ const r=rng('p'+it.t+st.reg+st.per),rank=i+1;
+ const isNew=it.d.c==='new'&&st.cat!=='rising',present=isNew?1+Math.floor(r()*3):14;
+ let h=[],x=Math.min(10,rank+2+Math.floor(r()*4));
+ for(let k=0;k<14;k++){if(k<14-present){h.push(null);continue}x=k===13?rank:Math.max(1,Math.min(10,x+Math.round((r()-.62)*3)));h.push(x)}
+ const hv=h.filter(v=>v!=null),best=Math.min(...hv),top=hv.filter(v=>v===1).length,days=isNew?present:14+Math.floor(r()*20);
+ const fol=it.d.c==='g';let fh=[];if(fol){let y=it.v-it.g*(st.per==='d'?14:st.per==='w'?2:0.5);for(let k=0;k<14;k++){y+=(it.v-y)/(14-k);fh.push(y)}}
+ openDlg(`<header><h3>${esc(it.t)}</h3><button class="x" type="button" data-close aria-label="${esc(L.close)}">×</button></header>
+  <div class="prof">${thumb(it)}<div><b><bdi>${esc(it.b)}</bdi></b><div class="cap" style="margin:4px 0 0">${esc(L.regions[st.reg])} · ${esc(L.cats[st.cat])} · ${fmt(it.v,st.cat)} ${esc(L.unit[st.cat])}</div></div></div>
+  <div class="stats">${[rank,best,days,top].map((v,k)=>`<div><b>${v}</b><span>${esc(L.st[k])}</span></div>`).join('')}</div>
+  <div><div class="cap" style="margin:0 0 6px">${esc(fol?L.fhist:L.hist)}</div><div class="hist">${fol?fh.map(v=>`<i style="height:${Math.max(6,((v-fh[0])/(fh[13]-fh[0]||1))*94)}%" title="${fmt(Math.round(v))}"></i>`).join(''):h.map(v=>v==null?'<i style="height:0;opacity:0"></i>':`<i style="height:${(11-v)*10}%" title="#${v}"></i>`).join('')}</div>${fol?`<div class="cap" style="margin:6px 0 0">+${fmt(it.g)} ${esc(L.gain)}</div>`:''}</div>
+  <div class="why"><b>${esc(L.why)}</b>${esc(why(it,L,L.regions[st.reg]))}</div>
+  <p class="cap" style="margin:0">${esc(L.sample)}</p>`)}
+function shareCard(){const L=T[st.lang];openDlg(`<header><h3>${esc(L.shareT)}</h3><button class="x" type="button" data-close aria-label="${esc(L.close)}">×</button></header>
+  <canvas id="cv" width="1080" height="1920"></canvas><p class="cap" style="margin:0">${esc(L.shareN)}</p>
+  <div class="acts"><button class="btn pri" type="button" id="dlB">${esc(L.dl)}</button><button class="btn" type="button" id="shB">${esc(L.sh)}</button></div>`);
+ const c=$('cv'),x=c.getContext('2d'),ar=st.lang==='ar',F=ar?'Tajawal':'Inter';
+ const draw=()=>{x.direction=ar?'rtl':'ltr';
+ const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#2a2040');g.addColorStop(1,'#120e1a');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ x.fillStyle='#f2c14e';x.beginPath();[[440,250],[460,130],[500,180],[540,100],[580,180],[620,130],[640,250]].forEach((p,k)=>k?x.lineTo(...p):x.moveTo(...p));x.fill();
+ x.textAlign='center';x.fillStyle='#f6f0e2';x.font='120px "Bebas Neue"';x.fillText('THE TOP TREND',540,400);
+ x.font=`700 54px ${F}`;x.fillStyle='#f2c14e';x.fillText(L.title(L.cats[st.cat],st.cat),540,500);
+ x.font=`500 38px ${F}`;x.fillStyle='#a99fb8';x.fillText(`${L.regions[st.reg]} · ${st.per==='d'?L.p24:st.per==='w'?L.p7:L.pM}`,540,565);
+ CUR.forEach((it,k)=>{const y=660+k*118;x.fillStyle=k===0?'rgba(242,193,78,.18)':'rgba(255,255,255,.05)';x.beginPath();x.roundRect(80,y,920,100,24);x.fill();
+  x.textAlign=ar?'right':'left';const s=ar?-1:1,o=ar?1000:80;
+  x.fillStyle=k===0?'#f2c14e':'#a99fb8';x.font='72px "Bebas Neue"';x.fillText(k+1,o+s*30,y+76);
+  x.fillStyle='#f6f0e2';x.font=`700 38px ${F}`;let t=it.t;while(x.measureText(t).width>560&&t.length>4)t=t.slice(0,-2);if(t!==it.t)t+='…';x.fillText(t,o+s*130,y+62);
+  x.textAlign=ar?'left':'right';x.fillStyle='#f2c14e';x.font='52px "Bebas Neue"';x.fillText(st.cat==='rising'?'+'+Number(it.g)+'%':fmt(it.v,st.cat),ar?110:970,y+68)});
+ x.textAlign='center';x.fillStyle='#a99fb8';x.font=`500 36px ${F}`;x.fillText('thetoptrend.com',540,1860)};
+ Promise.all([document.fonts.load('72px "Bebas Neue"'),document.fonts.load(`700 38px ${F}`)]).then(draw,draw);
+ $('dlB').onclick=()=>{const a=document.createElement('a');a.download=`thetoptrend-${st.cat}-${st.reg}.png`;a.href=c.toDataURL('image/png');a.click()};
+ $('shB').onclick=()=>c.toBlob(b=>{const f=new File([b],'thetoptrend.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'The Top Trend'}).catch(()=>{});else $('dlB').click()})}
+function route(){const v=location.hash.slice(1);const pg=PAGES.includes(v);
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',pg?e.id==='v-'+v:e.id==='home'));
+ if(pg)window.scrollTo(0,0)}
+function render(){
+ const L=T[st.lang];document.documentElement.lang=st.lang;document.documentElement.dir=L.dir;
+ $('lang').textContent=L.other;
+ $('cats').innerHTML=CATS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===st.cat}">${L.cats[c]}</button>`).join('');
+ $('period').innerHTML=[['d',L.p24],['w',L.p7],['m',L.pM]].map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===st.per}">${l}</button>`).join('');
+ const opt=r=>`<option value="${r}" ${r===st.reg?'selected':''}>${L.regions[r]}</option>`;
+ $('region').innerHTML=`<optgroup label="${L.grpG}">${GLOBAL.map(opt).join('')}</optgroup><optgroup label="${L.grpA}">${ARAB.map(opt).join('')}</optgroup>`;
+ const rn=L.regions[st.reg],pn=st.per==='d'?L.p24:st.per==='w'?L.p7:L.pM;
+ $('title').textContent=L.title(L.cats[st.cat],st.cat);$('lead').textContent=L.leadX[st.cat]?`${rn} · ${pn}. ${L.leadX[st.cat]}`:L.lead(rn,pn);
+ const its=items(st.cat,st.reg,st.per),u=L.unit[st.cat],one=its&&its[0];
+ $('shareB').hidden=!one;
+ if(!one){const msg=!its?L.loading:(st.cat==='reels'||st.cat==='followers')?L.empty.insta:(['youtube','songs','rising'].includes(st.cat)&&st.per!=='d'||st.cat==='rising')?L.empty.hist:L.empty.none;
+  $('one').innerHTML=`<div class="rk" style="font-size:64px">👑</div><h3>${esc(!its?L.loading:L.soon)}</h3><p class="by" style="margin:0">${esc(msg)}</p>`;
+  $('list').innerHTML='';CUR=[];
+ } else {
+ const mv=fmt(one.v,st.cat);
+ $('one').innerHTML=`<svg class="c" viewBox="0 0 120 96" aria-hidden="true"><path d="M8 80 L16 22 L40 50 L60 8 L80 50 L104 22 L112 80 Z" fill="var(--gold)"/><rect x="8" y="82" width="104" height="12" rx="4" fill="var(--gold2)"/><circle cx="60" cy="8" r="6" fill="var(--gold2)"/><circle cx="16" cy="22" r="5" fill="var(--gold2)"/><circle cx="104" cy="22" r="5" fill="var(--gold2)"/></svg>
+  <div class="rk">#1</div>${thumb(one)}<div><h3>${esc(one.t)}</h3><div class="by"><bdi>${esc(one.b)}</bdi></div></div>
+  <div class="big"><strong>${st.cat==='rising'?'+'+Number(one.g)+'%':mv||(one.n?Number(one.n):'#1')}</strong><span>${st.cat==='rising'?u+' · '+fmt(one.v)+' '+L.unit.reels:mv?u:(one.n?L.ctry:u)}</span>${tg(one,L)}</div>
+  <div class="why"><b>${esc(L.why)}</b>${esc(why(one,L,rn))}</div>
+  <div class="acts"><button class="btn" type="button" data-i="0">${esc(L.det)} →</button>${LIVE?srcBtn(one,L).replace('btn pri','btn'):''}</div>`;
+ CUR=its;
+ $('list').innerHTML=its.slice(1).map((it,i)=>`<li data-i="${i+1}" tabindex="0" style="animation-delay:${i*40}ms"><span class="n">${i+2}</span>${thumb(it)}<div><div class="t">${esc(it.t)}</div><div class="s"><bdi>${esc(it.b)}</bdi></div></div><div class="m">${st.cat==='rising'?`<b>+${Number(it.g)}%</b><span class="tag">${fmt(it.v)} ${esc(L.unit.reels)}</span>`:`<b>${fmt(it.v,st.cat)}</b>${tg(it,L)}`}</div></li>`).join('');
+ }
+ $('howL').textContent=L.how;$('shareB').textContent='↗ '+L.share;
+ $('demo').textContent=LIVE?`${L.upd}: ${new Intl.DateTimeFormat(st.lang==='ar'?'ar':'en',{dateStyle:'medium',timeStyle:'short'}).format(new Date((RD[st.reg]&&RD[st.reg].cats&&RD[st.reg].cats[st.cat]&&RD[st.reg].cats[st.cat].at)||(RD[st.reg]&&RD[st.reg].updated)||LIVE.updated))} · ${L.arrows}`:L.demo;
+ $('allT').textContent=L.allT;$('allS').textContent=`${L.allS} ${rn} · ${pn}.`;
+ $('grid').innerHTML=CATS.filter(c=>c!==st.cat).map(c=>{const x=(items(c,st.reg,st.per)||[]).slice(0,3);
+  return`<div class="mini"><header><h3>${L.cats[c]}</h3><button type="button" data-c="${c}">${L.see} →</button></header><ol>${x.length?x.map((it,i)=>`<li><i>${i+1}</i><span>${esc(it.t)}</span><small>${c==='rising'?'+'+Number(it.g)+'%':fmt(it.v,c)}</small></li>`).join(''):`<li><i>·</i><span style="color:var(--mute)">${esc(L.soon)}</span></li>`}</ol></div>`}).join('');
+ $('awT').textContent=L.awT;$('awS').textContent=L.awS;
+ $('steps').innerHTML=L.steps.map((s,i)=>`<li><b>${i+1}</b><span>${esc(s)}</span></li>`).join('');
+ $('kinds').innerHTML=L.kinds.map(k=>`<span>👑 ${esc(k)}</span>`).join('');
+ $('about').textContent=L.about;$('srcT').textContent=L.srcT;$('moreT').textContent=L.moreT;
+ $('srcs').innerHTML=L.srcs.map(s=>`<li>${esc(s)}</li>`).join('');
+ $('more').innerHTML=PAGES.map((p,i)=>`<li><a href="#${p}">${esc(L.pg[i])}</a></li>`).join('')+`<li><a href="#${st.cat}" data-lang="1">${esc(L.other)}</a></li>`;
+
+ const S=L.sp,cta=`<a href="#contact">${esc(S.cta)} →</a>`;
+ const slot=(id,label,s)=>{const el=$(id),on=live(s);el.classList.toggle('on',on);if(id==='pMain'||id==='pCat')el.hidden=!on;
+  el.innerHTML=`<span>${esc(label)}</span>`+(on?`<a class="lg" href="${esc(s.url||'#')}" rel="sponsored noopener">${esc(s.name)}</a>`:`<span class="lg">${esc(S.open)}</span>${cta}`)};
+ slot('pMain',S.main,SPONSORS.main);slot('pCat',S.cat(L.cats[st.cat]),SPONSORS.cats[st.cat]);slot('pAward',S.award,SPONSORS.award);
+ const ev=SPONSORS.event;$('pEvent').innerHTML=live(ev)?`<div><h3>${esc(ev.title||ev.name)}</h3><p>${esc(ev.text||'')}</p></div><a href="${esc(ev.url||'#')}" rel="sponsored noopener">${esc(ev.name)}</a>`
+  :`<div><h3>${esc(S.evT)}</h3><p>${esc(S.evP)}</p></div><a href="#contact">${esc(S.evC)}</a>`;
+ const ps=SPONSORS.partners.filter(p=>p.name);
+ $("partners").innerHTML=`<h4>${esc(S.foot)}</h4>`+(ps.length?ps.map(p=>`<span class="on">${esc(p.name)}</span>`).join(''):[1,2,3,4].map(()=>`<span>${esc(S.open)}</span>`).join(''));
+
+ document.querySelectorAll('.back,.logo').forEach(a=>a.setAttribute('href','#'+st.cat));
+ const ar=st.lang==='ar';document.title=ar?'الترند الأول | The Top Trend':'The Top Trend';
+ $('region').setAttribute('aria-label',ar?'الدولة':'Region');$('cats').setAttribute('aria-label',ar?'الأقسام':'Categories');$('period').setAttribute('aria-label',ar?'الفترة':'Period');
+ $('plS').textContent=ar?'الأول عالمياً · ريل الشهر':'#1 Worldwide · Reel of the Month';
+ document.querySelectorAll('#list li').forEach(li=>li.setAttribute('role','button'));
+ try{localStorage.setItem('ttt',JSON.stringify(st))}catch(e){}
+}
+function setCat(c){closeDlg();st.cat=c;if(location.hash!=='#'+c)location.hash=c;render();window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-close]')||e.target===$('dlg')){closeDlg();return}
+ const li=e.target.closest('[data-i]');if(li){profile(+li.dataset.i);return}
+ if(e.target.closest('#shareB')){shareCard();return}
+ if(e.target.closest('#copyB')){navigator.clipboard.writeText($('code').textContent).then(()=>$('copied').textContent='✓',()=>$('copied').textContent=st.lang==='ar'?'انسخ يدوياً (Ctrl+C)':'Copy manually (Ctrl+C)');return}
+ const b=e.target.closest('[data-c],[data-p],#lang,[data-lang]');if(!b)return;
+ if(b.dataset.c)setCat(b.dataset.c);else if(b.dataset.p){st.per=b.dataset.p;render()}
+ else{e.preventDefault();st.lang=st.lang==='en'?'ar':'en';render()}});
+$('region').addEventListener('change',e=>{st.reg=e.target.value;if(LIVE)loadRegion(st.reg);render()});
+addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(CATS.includes(c)&&c!==st.cat){st.cat=c;render()}route()});
+document.addEventListener('keydown',e=>{const li=e.target.closest&&e.target.closest('li[data-i]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();profile(+li.dataset.i)}});
+render();route();
+fetch('/data/status.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(s=>{if(s&&s.updated){LIVE=s;loadRegion(st.reg);render()}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
