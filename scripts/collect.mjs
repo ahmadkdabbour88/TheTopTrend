@@ -31,7 +31,7 @@ async function get(url, tries = 3, body) {
       if (r.status === 429) { const e = new Error('HTTP 429'); e.wait = (Number(r.headers?.get?.('retry-after')) || 5 * (i + 1)) * 1000; throw e; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return await r.json();
-    } catch (e) { last = e; if (e.status === 404) break; await sleep(e.wait ? Math.min(e.wait, 60000) : 800 * (i + 1)); }
+    } catch (e) { last = e; if (e.status === 404) break; await sleep(e.wait ? Math.min(e.wait, 60000, Math.max(0, DEADLINE - Date.now())) : 800 * (i + 1)); }
   }
   throw last;
 }
@@ -103,6 +103,7 @@ async function classifyTitles(proj, titles, cache) {
   // entries from older versions (no timestamp) are re-checked
   const todo = titles.filter(t => cache[`${proj}:${t}`]?.v !== 3);
   for (let i = 0; i < todo.length; i += 50) {
+    if (Date.now() > DEADLINE) { const e = new Error('time budget'); e.budget = true; throw e; }
     const batch = todo.slice(i, i + 50);
     let j;
     try {
@@ -121,29 +122,44 @@ async function classifyTitles(proj, titles, cache) {
     await sleep(700);
   }
 }
-async function wikipedia(now, cache) {
+// Wikipedia runs on a time budget: yesterday for every language first, then older days.
+// Whatever is not finished is picked up by the next run (days and classifications are cached),
+// so a slow Wikipedia can never stop YouTube and songs from publishing.
+let DEADLINE = Infinity;
+async function wikipedia(now, cache, budgetMs) {
   const errors = [], lists = {};
   WD_SKIPPED = 0;
+  DEADLINE = Date.now() + budgetMs;
   const projects = [...new Set(Object.values(WIKI))];
-  for (const proj of projects) {
-    try {
-      const days = []; let fails = 0;
-      for (let i = 1; i <= 30; i++) {
-        const date = ymd(now - i * DAY);
-        try { days.push({ date, arts: await wikiDay(proj, date, cache) }); fails = 0; }
-        catch (e) { if (i === 1 || e.status === 404) continue; /* not published by Wikimedia */ errors.push(`${proj} ${date}: ${e.message}`); if (++fails >= 4) break; }
+  const days = Object.fromEntries(projects.map(p => [p, []]));
+  const fails = Object.fromEntries(projects.map(p => [p, 0]));
+  let outOfTime = false;
+  for (let i = 1; i <= 30 && !outOfTime; i++) {
+    const date = ymd(now - i * DAY);
+    for (const proj of projects) {
+      if (Date.now() > DEADLINE) { outOfTime = true; break; }
+      if (fails[proj] >= 4) continue;
+      try { days[proj].push({ date, arts: await wikiDay(proj, date, cache) }); fails[proj] = 0; }
+      catch (e) {
+        if (e.budget) { outOfTime = true; break; }
+        if (i === 1 || e.status === 404) continue; // not published by Wikimedia (yet)
+        errors.push(`${proj} ${date}: ${e.message}`); fails[proj]++;
       }
-      if (!days.length) throw new Error('no days');
-      for (const d of days) for (const [t] of d.arts) if (cache[`${proj}:${t}`]) cache[`${proj}:${t}`].s = now;
-      // only days inside the real window count; a 7/30-day list needs most of its days
-      const inWin = n => days.filter(d => Date.parse(d.date) >= now - (n + 1) * DAY);
-      const sum = ds => { const m = new Map(); for (const d of ds) for (const [t, v] of d.arts) m.set(t, (m.get(t) || 0) + v); return m; };
-      const w7 = inWin(7), w30 = inWin(30);
-      const per = { d: sum(days.slice(0, 1)) };
-      if (w7.length >= 5) per.w = sum(w7);
-      if (w30.length >= 20) per.m = sum(w30);
-      lists[proj] = { latest: days[0].date, per, nd: days.length };
-    } catch (e) { errors.push(`${proj}: ${e.message}`); }
+    }
+  }
+  if (outOfTime) errors.push('wiki: time budget reached — the next run continues where this one stopped');
+  for (const proj of projects) {
+    const ds = days[proj];
+    if (!ds.length) { errors.push(`${proj}: no days yet`); continue; }
+    for (const d of ds) for (const [t] of d.arts) if (cache[`${proj}:${t}`]) cache[`${proj}:${t}`].s = now;
+    // only days inside the real window count; a 7/30-day list needs most of its days
+    const inWin = n => ds.filter(d => Date.parse(d.date) >= now - (n + 1) * DAY);
+    const sum = list => { const m = new Map(); for (const d of list) for (const [t, v] of d.arts) m.set(t, (m.get(t) || 0) + v); return m; };
+    const w7 = inWin(7), w30 = inWin(30);
+    const per = { d: sum(ds.slice(0, 1)) };
+    if (w7.length >= 5) per.w = sum(w7);
+    if (w30.length >= 20) per.m = sum(w30);
+    lists[proj] = { latest: ds[0].date, per, nd: ds.length };
   }
   if (WD_SKIPPED) errors.push(`wikidata: ${WD_SKIPPED} batch(es) not classified yet`);
   return { lists, errors };
@@ -291,7 +307,7 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
   const WCATS = ['movies', 'series', 'actors', 'players', 'clubs'];
   const wikiGaps = (prev?.sources?.wiki?.failed?.length || 0) > 0;
   if (forceWiki || now - lastWiki > 20 * 36e5 || (wikiGaps && now - lastWiki > 2.5 * 36e5)) {
-    const wk = await wikipedia(now, wikiCache);
+    const wk = await wikipedia(now, wikiCache, Number(process.env.TTT_WIKI_BUDGET_MIN || 30) * 60000);
     sources.wiki = { at: iso(now), ok: Object.keys(wk.lists).length, failed: wk.errors };
     for (const r of ['world', ...REGIONS]) {
       const proj = WIKI[r], data = wk.lists[proj];
