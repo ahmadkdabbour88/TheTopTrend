@@ -306,7 +306,7 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
   const lastWiki = prev?.sources?.wiki?.at ? Date.parse(prev.sources.wiki.at) : 0;
   const WCATS = ['movies', 'series', 'actors', 'players', 'clubs'];
   const wikiGaps = (prev?.sources?.wiki?.failed?.length || 0) > 0;
-  if (forceWiki || now - lastWiki > 20 * 36e5 || (wikiGaps && now - lastWiki > 2.5 * 36e5)) {
+  if (forceWiki || now - lastWiki > 20 * 36e5 || (wikiGaps && now - lastWiki > 1.5 * 36e5)) {
     const wk = await wikipedia(now, wikiCache, Number(process.env.TTT_WIKI_BUDGET_MIN || 30) * 60000);
     sources.wiki = { at: iso(now), ok: Object.keys(wk.lists).length, failed: wk.errors };
     for (const r of ['world', ...REGIONS]) {
@@ -364,5 +364,5 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main({ forceWiki: process.argv.includes('--wiki') }).catch(e => { console.error(e.message); process.exit(1); });
+  main({ forceWiki: process.argv.includes('--wiki') || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' }).catch(e => { console.error(e.message); process.exit(1); });
 }
