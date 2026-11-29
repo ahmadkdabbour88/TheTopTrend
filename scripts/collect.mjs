@@ -3,6 +3,7 @@
 // Nothing is published unless the auditor (audit.mjs) approves it.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { REGIONS, WIKI, NAMES, LANG_NAMES, PERIODS, UA, CLASSES } from './config.mjs';
 import { audit } from './audit.mjs';
@@ -75,7 +76,11 @@ const isArticle = a => a && a !== '-' && !NS.has((a.split(':')[0] || '').toLower
 async function wikiDay(proj, date, cache) {
   const f = P('data/wiki', `${proj}-${date}.json`);
   const cached = await readJSON(f, null);
-  if (cached && cached.v === 3 && cached.proj === proj && cached.date === date) return cached.arts;
+  if (cached && cached.v === 3 && cached.proj === proj && cached.date === date) {
+    // saved days still get their pictures filled in (only names without a picture lookup are asked again)
+    await classifyTitles(proj, cached.arts.map(a => a[0]), cache);
+    return cached.arts;
+  }
   const [y, m, d] = date.split('-');
   const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top/${proj}.wikipedia/all-access/${y}/${m}/${d}`, 4);
   const all = (j.items?.[0]?.articles || []).filter(a => isArticle(a.article)).map(a => [a.article, a.views]);
@@ -83,7 +88,7 @@ async function wikiDay(proj, date, cache) {
   await classifyTitles(proj, all.map(a => a[0]), cache);
   const arts = all.filter(([t]) => ['movies', 'series', 'actors', 'players', 'clubs'].includes(cache[`${proj}:${t}`]?.k));
   // cache the day only when every title was classified (a failed Wikidata batch is retried next run)
-  if (all.every(([t]) => cache[`${proj}:${t}`]?.v === 3)) await writeJSON(f, { v: 3, proj, date, arts });
+  if (all.every(([t]) => { const c = cache[`${proj}:${t}`]; return c?.v === 3 && (!c.k || c.img !== undefined); })) await writeJSON(f, { v: 3, proj, date, arts });
   await sleep(700);
   return arts;
 }
@@ -98,10 +103,21 @@ function classify(ent) {
   if (p31.includes('Q5')) { if (has(jobs, CLASSES.playerJobs)) return 'players'; if (has(jobs, CLASSES.actorJobs)) return 'actors'; }
   return '';
 }
+// Free-licence picture from Wikidata (P18 image, clubs fall back to P154 logo) as a small Wikimedia Commons thumbnail
+function commonsThumb(ent, kind) {
+  const c = ent.claims || {};
+  // people: portrait (P18) · clubs: logo (P154) first, P18 is often the stadium · films/series: poster (P3383) only — their P18 is usually a premiere photo
+  const props = kind === 'clubs' ? ['P154', 'P18'] : (kind === 'movies' || kind === 'series') ? ['P3383'] : ['P18'];
+  const file = props.flatMap(p => c[p] || []).map(x => x.mainsnak?.datavalue?.value).find(v => typeof v === 'string');
+  if (!file) return '';
+  const name = file.replace(/ /g, '_'), h = createHash('md5').update(name).digest('hex');
+  const ext = /\.(svg|tiff?|pdf|webm|ogv)$/i.test(name) ? '.png' : '';
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.slice(0, 2)}/${encodeURIComponent(name)}/250px-${encodeURIComponent(name)}${ext}`;
+}
 let WD_SKIPPED = 0;
 async function classifyTitles(proj, titles, cache) {
   // entries from older versions (no timestamp) are re-checked
-  const todo = titles.filter(t => cache[`${proj}:${t}`]?.v !== 3);
+  const todo = titles.filter(t => { const c = cache[`${proj}:${t}`]; return c?.v !== 3 || (c.k && c.img === undefined); });
   for (let i = 0; i < todo.length; i += 50) {
     if (Date.now() > DEADLINE) { const e = new Error('time budget'); e.budget = true; throw e; }
     const batch = todo.slice(i, i + 50);
@@ -116,7 +132,8 @@ async function classifyTitles(proj, titles, cache) {
       const title = ent.sitelinks?.[`${proj}wiki`]?.title?.replace(/ /g, '_');
       if (!title) continue;
       seen.add(title);
-      cache[`${proj}:${title}`] = { v: 3, s: Date.now(), k: classify(ent), q: ent.id, en: ent.labels?.en?.value || '', ar: ent.labels?.ar?.value || '' };
+      const k = classify(ent);
+      cache[`${proj}:${title}`] = { v: 3, s: Date.now(), k, q: ent.id, en: ent.labels?.en?.value || '', ar: ent.labels?.ar?.value || '', img: k ? commonsThumb(ent, k) : '' };
     }
     for (const t of batch) if (!seen.has(t)) cache[`${proj}:${t}`] = { v: 3, s: Date.now(), k: '' };
     await sleep(700);
@@ -321,7 +338,7 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
             .sort((a, b) => b.v - a.v).slice(0, 10);
           const ln = LANG_NAMES[proj];
           const list = rows.map(x => ({ id: x.k.q || x.t, t: x.k.en || x.t.replace(/_/g, ' '), ta: x.k.ar || (proj === 'ar' ? x.t.replace(/_/g, ' ') : ''),
-            b: `Wikipedia · ${ln[0]}`, ba: `ويكيبيديا · ${ln[1]}`, v: x.v, url: `https://${proj}.wikipedia.org/wiki/${encodeURIComponent(x.t)}`,
+            ...(x.k.img ? { img: x.k.img } : {}), b: `Wikipedia · ${ln[0]}`, ba: `ويكيبيديا · ${ln[1]}`, v: x.v, url: `https://${proj}.wikipedia.org/wiki/${encodeURIComponent(x.t)}`,
             why: p === 'd' ? why(`${fmt(x.v, 'en')} views of its ${ln[0]} Wikipedia page ${lbl.d[0]}.`, `${fmt(x.v, 'ar')} زيارة لصفحته على ويكيبيديا ${ln[1]} ${lbl.d[1]}.`) : why(`At least ${fmt(x.v, 'en')} views of its ${ln[0]} Wikipedia page ${lbl[p][0]}.`, `ما لا يقل عن ${fmt(x.v, 'ar')} زيارة لصفحته على ويكيبيديا ${ln[1]} ${lbl[p][1]}.`) }));
           if (list.length) regions[r][c][p] = movement(list, prevList(r, c, p));
         }
