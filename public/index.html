@@ -169,9 +169,12 @@ pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-s
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.event{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.board,.aw{grid-template-columns:minmax(0,1fr)}.foot{grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}}
 @media(max-width:600px){.list li{grid-template-columns:34px 46px minmax(0,1fr) auto;gap:10px;padding:8px 10px}.list .thumb{width:46px;height:46px}.list .n{font-size:28px}.crown .rk{font-size:90px}.crown svg.c{width:90px;height:72px}.ctrl{margin-inline-start:0;width:100%}.ctrl select{flex:1}}
+#beta{background:var(--gold);color:#1a1300;text-align:center;font-weight:600;font-size:14px;line-height:1.5;padding:8px 14px}
+#beta[hidden]{display:none}
 </style>
 </head>
 <body>
+<div id="beta" role="status" hidden></div>
 <header>
   <div class="top">
     <a class="logo" href="#reels" aria-label="The Top Trend">
@@ -332,7 +335,7 @@ pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-s
 <script>
 {
 const T={
-en:{dir:'ltr',other:'عربي',p24:'24 hours',p7:'7 days',pM:'30 days',world:'Worldwide',
+en:{dir:'ltr',other:'عربي',beta:'🚧 This site is still under construction — official launch on January 1, 2027.',p24:'24 hours',p7:'7 days',pM:'30 days',world:'Worldwide',
 title:(c,k)=>k==='followers'?'Top 10 Most followed':`Top 10 ${c}`,lead:(r,p)=>`${r} · ${p}. Ranked by views from official platform data, updated every few hours.`,
 demo:'Sample data — this is a design preview; real rankings appear once the data sources are connected.',
 allT:'Top 3 in the other categories',allS:'One glance at what the world is watching, streaming and searching right now.',see:'See top 10',
@@ -360,7 +363,7 @@ unit:{rising:'growth',clubs:'page views',followers:'followers',reels:'views',you
 ctry:'countries',upd:'Updated',live:'LIVE',liveV:'Live views',arrows:'Arrows compare with the previous update',loading:'Loading the latest rankings…',soon:'Coming soon',empty:{insta:'Coming soon — waiting for Instagram\'s official data access.',hist:'This list fills in as our history builds up (up to 30 days of data).',none:'No data for this selection yet.'},open:{yt:'Watch on YouTube',ap:'Listen on Apple Music',wk:'Read on Wikipedia'},
 regions:{world:'Worldwide',us:'United States',in:'India',br:'Brazil',id:'Indonesia',mx:'Mexico',tr:'Türkiye',jp:'Japan',gb:'United Kingdom',de:'Germany',fr:'France',sa:'Saudi Arabia',ae:'UAE',eg:'Egypt',jo:'Jordan',iq:'Iraq',ma:'Morocco',kw:'Kuwait',qa:'Qatar',dz:'Algeria',lb:'Lebanon'},
 grpG:'Global',grpA:'Arab world'},
-ar:{dir:'rtl',other:'English',p24:'آخر 24 ساعة',p7:'آخر 7 أيام',pM:'آخر 30 يوماً',world:'العالم',
+ar:{dir:'rtl',other:'English',beta:'🚧 الموقع ما زال قيد الإنشاء — الافتتاح الرسمي في 1 كانون الثاني (يناير) 2027.',p24:'آخر 24 ساعة',p7:'آخر 7 أيام',pM:'آخر 30 يوماً',world:'العالم',
 title:(c,k)=>k==='rising'?'الأسرع صعوداً: أفضل 10':k==='followers'?'الأكثر متابعة: أفضل 10':`أفضل 10 ${c}`,lead:(r,p)=>`${r} · ${p}. الترتيب حسب المشاهدات من البيانات الرسمية للمنصات، ويتحدّث كل بضع ساعات.`,
 demo:'بيانات تجريبية — هذا عرض للتصميم، والترتيب الحقيقي يظهر بعد ربط مصادر البيانات.',
 allT:'أفضل 3 في الأقسام الأخرى',allS:'نظرة سريعة على ما يشاهده العالم ويسمعه ويبحث عنه الآن.',see:'أفضل 10',
@@ -520,6 +523,7 @@ function route(){const v=location.hash.slice(1);const pg=PAGES.includes(v);
 function render(){
  const L=T[st.lang];document.documentElement.lang=st.lang;document.documentElement.dir=L.dir;
  $('lang').textContent=L.other;
+ {const b=$('beta');if(Date.now()<Date.UTC(2026,11,31,21)){b.textContent=L.beta;b.hidden=false}else b.hidden=true}
  $('cats').innerHTML=CATS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===st.cat}">${L.cats[c]}</button>`).join('');
  $('period').innerHTML=[['d',L.p24],['w',L.p7],['m',L.pM]].map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===st.per}">${l}</button>`).join('');
  const opt=r=>`<option value="${r}" ${r===st.reg?'selected':''}>${L.regions[r]}</option>`;
