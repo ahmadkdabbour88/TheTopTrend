@@ -23,6 +23,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#e5484d;letter-spacing:.3px;vertical-align:middle;margin-inline-start:8px}
+.live i{width:8px;height:8px;border-radius:50%;background:#e5484d;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #e5484d88}70%{box-shadow:0 0 0 8px #e5484d00}100%{box-shadow:0 0 0 0 #e5484d00}}
+@media(prefers-reduced-motion:reduce){.live i{animation:none}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 html[lang=ar] body{font-family:Tajawal,Inter,sans-serif}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
@@ -353,7 +357,7 @@ cats:{reels:'Reels',rising:'Rising',youtube:'YouTube',songs:'Songs',movies:'Movi
 leadX:{reels:'Ranked by views gained in the period, from official Instagram data.',youtube:'From YouTube\'s official Most Popular chart (worldwide = on the chart in the most countries). 7 and 30 days rank the views those videos gained.',songs:'Apple Music\'s most-played chart in each country; worldwide combines all 20 countries.',movies:'Ranked by Wikipedia page views: how many people look up each film.',series:'Ranked by Wikipedia page views: how many people look up each show.',actors:'Ranked by Wikipedia page views: how many people look up each actor.',players:'Ranked by Wikipedia page views: how many people look up each player.',followers:'Ranked by total followers on Instagram and YouTube, with followers gained in the period.',clubs:'Ranked by Wikipedia page views: how many people look up each club.',rising:'Ranked by growth speed: how fast videos on YouTube\'s Most Popular charts are gaining views.'},
 fhist:'Followers over the last 14 days',gain:'gained',
 unit:{rising:'growth',clubs:'page views',followers:'followers',reels:'views',youtube:'views',songs:'Apple Music',movies:'page views',series:'page views',actors:'page views',players:'page views'},
-ctry:'countries',upd:'Updated',arrows:'Arrows compare with the previous update',loading:'Loading the latest rankings…',soon:'Coming soon',empty:{insta:'Coming soon — waiting for Instagram\'s official data access.',hist:'This list fills in as our history builds up (up to 30 days of data).',none:'No data for this selection yet.'},open:{yt:'Watch on YouTube',ap:'Listen on Apple Music',wk:'Read on Wikipedia'},
+ctry:'countries',upd:'Updated',live:'LIVE',liveV:'Live views',arrows:'Arrows compare with the previous update',loading:'Loading the latest rankings…',soon:'Coming soon',empty:{insta:'Coming soon — waiting for Instagram\'s official data access.',hist:'This list fills in as our history builds up (up to 30 days of data).',none:'No data for this selection yet.'},open:{yt:'Watch on YouTube',ap:'Listen on Apple Music',wk:'Read on Wikipedia'},
 regions:{world:'Worldwide',us:'United States',in:'India',br:'Brazil',id:'Indonesia',mx:'Mexico',tr:'Türkiye',jp:'Japan',gb:'United Kingdom',de:'Germany',fr:'France',sa:'Saudi Arabia',ae:'UAE',eg:'Egypt',jo:'Jordan',iq:'Iraq',ma:'Morocco',kw:'Kuwait',qa:'Qatar',dz:'Algeria',lb:'Lebanon'},
 grpG:'Global',grpA:'Arab world'},
 ar:{dir:'rtl',other:'English',p24:'آخر 24 ساعة',p7:'آخر 7 أيام',pM:'آخر 30 يوماً',world:'العالم',
@@ -381,7 +385,7 @@ cats:{reels:'ريلز',rising:'الصاعدة',youtube:'يوتيوب',songs:'أ�
 leadX:{reels:'الترتيب حسب المشاهدات خلال الفترة، من بيانات إنستغرام الرسمية.',youtube:'من قائمة "الأكثر شعبية" الرسمية في يوتيوب (عالمياً = الموجود فيها في أكبر عدد من الدول). وترتيب 7 و30 يوماً حسب المشاهدات الجديدة لتلك الفيديوهات.',songs:'قائمة الأكثر تشغيلاً على Apple Music في كل دولة؛ والعالمي يجمع الدول العشرين.',movies:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل فيلم.',series:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل مسلسل.',actors:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل ممثل.',players:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل لاعب.',followers:'الترتيب حسب إجمالي المتابعين على إنستغرام ويوتيوب، مع عدد المتابعين الجدد خلال الفترة.',clubs:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل نادٍ.',rising:'الترتيب حسب سرعة الانتشار: مدى سرعة زيادة مشاهدات فيديوهات قوائم "الأكثر شعبية" في يوتيوب.'},
 fhist:'المتابعون خلال آخر 14 يوماً',gain:'زيادة',
 unit:{rising:'نمو',clubs:'زيارة',followers:'متابع',reels:'مشاهدة',youtube:'مشاهدة',songs:'Apple Music',movies:'زيارة',series:'زيارة',actors:'زيارة',players:'زيارة'},
-ctry:'دول',upd:'آخر تحديث',arrows:'الأسهم مقارنة بالتحديث السابق',loading:'جارٍ تحميل أحدث الترتيبات…',soon:'قريباً',empty:{insta:'قريباً — بانتظار صلاحية بيانات إنستغرام الرسمية.',hist:'تكتمل هذه القائمة مع تراكم البيانات (حتى 30 يوماً).',none:'لا توجد بيانات لهذا الاختيار بعد.'},open:{yt:'شاهد على يوتيوب',ap:'استمع على Apple Music',wk:'اقرأ على ويكيبيديا'},
+ctry:'دول',upd:'آخر تحديث',live:'مباشر',liveV:'المشاهدات الآن',arrows:'الأسهم مقارنة بالتحديث السابق',loading:'جارٍ تحميل أحدث الترتيبات…',soon:'قريباً',empty:{insta:'قريباً — بانتظار صلاحية بيانات إنستغرام الرسمية.',hist:'تكتمل هذه القائمة مع تراكم البيانات (حتى 30 يوماً).',none:'لا توجد بيانات لهذا الاختيار بعد.'},open:{yt:'شاهد على يوتيوب',ap:'استمع على Apple Music',wk:'اقرأ على ويكيبيديا'},
 regions:{world:'العالم',us:'أمريكا',in:'الهند',br:'البرازيل',id:'إندونيسيا',mx:'المكسيك',tr:'تركيا',jp:'اليابان',gb:'بريطانيا',de:'ألمانيا',fr:'فرنسا',sa:'السعودية',ae:'الإمارات',eg:'مصر',jo:'الأردن',iq:'العراق',ma:'المغرب',kw:'الكويت',qa:'قطر',dz:'الجزائر',lb:'لبنان'},
 grpG:'دول عالمية',grpA:'دول عربية'}};
 
@@ -419,14 +423,14 @@ const SPONSORS={
 const live=s=>{if(!s||!s.name)return false;const d=new Date().toISOString().slice(0,10);return(!s.from||d>=s.from)&&(!s.to||d<=s.to)};
 const HUES=[[340,20],[260,300],[200,240],[30,60],[150,190],[10,330],[280,220],[45,15],[180,130],[300,350]];
 let st={lang:'en',cat:'youtube',per:'d',reg:'world'};
-try{const s=JSON.parse(localStorage.getItem('ttt')||'{}');Object.assign(st,s)}catch(e){}
-if(CATS.includes(location.hash.slice(1)))st.cat=location.hash.slice(1);
+try{const s=JSON.parse(localStorage.getItem('ttt')||'{}');if(s.lang)st.lang=s.lang;if(s.reg)st.reg=s.reg;if(s.per)st.per=s.per}catch(e){}
+let PICKED=false;if(CATS.includes(location.hash.slice(1))){st.cat=location.hash.slice(1);PICKED=true}
 
 function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;let t=(h>>>0)/4294967296;return t}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let LIVE=null;const RD={};
-function loadRegion(r){if(r in RD)return;RD[r]=null;fetch('/data/regions/'+r+'.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(d=>{RD[r]=d||{cats:{}};render()}).catch(()=>{RD[r]={cats:{}};render()})}
+function loadRegion(r){if(r in RD)return;RD[r]=null;fetch('/data/regions/'+r+'.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(d=>{RD[r]=d||{cats:{}};if(!PICKED&&r===st.reg&&st.cat!=='reels'&&RD[r].cats?.reels?.d?.length)st.cat='reels';render()}).catch(()=>{RD[r]={cats:{}};render()})}
 function items(cat,reg,per){
  if(LIVE){const d=RD[reg];if(!d)return null;const l=d.cats?.[cat]?.[per]||[];const ar=st.lang==='ar';
   return l.map((x,i)=>({...x,k:i%10,t:ar&&x.ta?x.ta:x.t,b:ar&&x.ba?x.ba:x.b,d:x.d||{c:''}}))}
@@ -443,7 +447,7 @@ function items(cat,reg,per){
    d:m<.18?{c:'new'}:m<.62?{c:'up',n:1+Math.floor(r()*5)}:m<.85?{c:'down',n:1+Math.floor(r()*4)}:{c:'',n:0}}})}
 function fmt(n,cat){if(n==null)return '';
  return new Intl.NumberFormat(st.lang==='ar'?'ar':'en',{notation:'compact',maximumFractionDigits:1}).format(n)}
-function thumb(it,big){if(it.img)return `<div class="thumb" style="background:#1b1626"><img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></div>`;const h=HUES[it.k];const init=it.t.replace(/^@/,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('');
+function thumb(it,big){if(it.img)return `<div class="thumb" style="background:#1b1626"><img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></div>`;const h=HUES[it.k];const init=it.t.replace(/^@/,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('');
  return `<div class="thumb" style="background:linear-gradient(135deg,hsl(${h[0]} 70% 55%),hsl(${h[1]} 65% 30%))">${esc(init)}</div>`}
 function tg(it,L){if(it.d.c==='g'&&it.g==null)return '';if(it.d.c==='g')return`<span class="tag up">+${fmt(it.g)}</span>`;if(it.g&&st.cat==='rising')return`<span class="tag up">▲ ${Number(it.g)}%</span>`;return tag(it.d,L)}
 function tag(d,L){if(d.c==='new')return`<span class="tag new">${L.new}</span>`;
@@ -457,13 +461,28 @@ function why(it,L,rn){if(LIVE)return (it.why&&(it.why[st.lang]||it.why.en))||'';
  return W[Math.floor(r()*W.length)].replace('{r}',where)}
 function openDlg(html){$('dlgB').innerHTML=html;const d=$('dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
 function closeDlg(){const d=$('dlg');try{d.close()}catch(e){d.removeAttribute('open')}}
+let LIVET=null,LIVEV={};
+function animNum(el,to){if(!el)return;const from=Number(el.dataset.n||to);el.dataset.n=to;if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(to);return}
+ const t0=performance.now(),d=900;const step=t=>{const k=Math.min(1,(t-t0)/d);el.textContent=fmt(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function liveOn(){return LIVE&&st.cat==='youtube'&&st.per==='d'&&CUR.length}
+function liveTick(){clearTimeout(LIVET);if(!liveOn()||document.hidden){LIVET=setTimeout(liveTick,60000);return}
+ const ids=CUR.map(x=>x.id).filter(Boolean).slice(0,10);
+ fetch('/api/views?ids='+ids.join(','),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(v=>{if(!v||!liveOn())return;Object.assign(LIVEV,v);
+  const L=T[st.lang];CUR.forEach((it,i)=>{const n=v[it.id];if(n==null)return;it.v=n;
+   const el=i===0?$('one').querySelector('.big strong'):document.querySelector(`#list li[data-i="${i}"] .m b`);if(el){if(!el.dataset.n)el.dataset.n=n;animNum(el,n)}});
+  if(!document.getElementById('liveB')){const b=document.createElement('span');b.id='liveB';b.className='live';b.innerHTML='<i></i>'+esc(L.live);$('title').appendChild(b)}
+ }).catch(()=>{}).finally(()=>{LIVET=setTimeout(liveTick,60000)})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
 function srcBtn(it,L){const u=it.url||'';const k=/youtube\./.test(u)?'yt':/apple\./.test(u)?'ap':'wk';return u?`<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">${esc(L.open[k])} ↗</a>`:''}
 function profile(i){const L=T[st.lang],it=CUR[i];
  if(LIVE){const mv=st.cat==='rising'?'+'+Number(it.g)+'%':fmt(it.v,st.cat);
   openDlg(`<header><h3>${esc(it.t)}</h3><button class="x" type="button" data-close aria-label="${esc(L.close)}">×</button></header>
   <div class="prof">${thumb(it)}<div><b><bdi>${esc(it.b)}</bdi></b><div class="cap" style="margin:4px 0 0">#${i+1} · ${esc(L.regions[st.reg])} · ${esc(L.cats[st.cat])}${mv?' · '+mv+' '+esc(L.unit[st.cat]):''}</div></div></div>
   <div class="why"><b>${esc(L.why)}</b>${esc(why(it,L,L.regions[st.reg]))}</div>
-  <div class="acts">${srcBtn(it,L)}</div>`);return}
+  ${/youtube\./.test(it.url||'')?`<p class="cap" id="lvP" style="margin:0" hidden><span class="live" style="margin:0"><i></i>${esc(L.liveV)}</span> <b id="lvN" style="font-size:18px;color:var(--ink)"></b></p>`:''}
+  <div class="acts">${srcBtn(it,L)}</div>`);
+  if(/youtube\./.test(it.url||''))fetch('/api/views?ids='+encodeURIComponent(it.id),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(v=>{const n=v&&v[it.id];if(n!=null&&$('lvN')){$('lvN').textContent=fmt(n);$('lvP').hidden=false}}).catch(()=>{});
+  return}
  const r=rng('p'+it.t+st.reg+st.per),rank=i+1;
  const isNew=it.d.c==='new'&&st.cat!=='rising',present=isNew?1+Math.floor(r()*3):14;
  let h=[],x=Math.min(10,rank+2+Math.floor(r()*4));
@@ -548,9 +567,10 @@ function render(){
  $('region').setAttribute('aria-label',ar?'الدولة':'Region');$('cats').setAttribute('aria-label',ar?'الأقسام':'Categories');$('period').setAttribute('aria-label',ar?'الفترة':'Period');
  $('plS').textContent=ar?'الأول عالمياً · ريل الشهر':'#1 Worldwide · Reel of the Month';
  document.querySelectorAll('#list li').forEach(li=>li.setAttribute('role','button'));
+ const ob=document.getElementById('liveB');if(ob)ob.remove();if(liveOn())setTimeout(liveTick,300);
  try{localStorage.setItem('ttt',JSON.stringify(st))}catch(e){}
 }
-function setCat(c){closeDlg();st.cat=c;if(location.hash!=='#'+c)location.hash=c;render();window.scrollTo({top:0,behavior:'smooth'})}
+function setCat(c){PICKED=true;closeDlg();st.cat=c;if(location.hash!=='#'+c)location.hash=c;render();window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-close]')||e.target===$('dlg')){closeDlg();return}
  const li=e.target.closest('[data-i]');if(li){profile(+li.dataset.i);return}
