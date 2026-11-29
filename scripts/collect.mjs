@@ -107,7 +107,7 @@ async function classifyTitles(proj, titles, cache) {
     const batch = todo.slice(i, i + 50);
     let j;
     try {
-      j = await get('https://www.wikidata.org/w/api.php', 2, { action: 'wbgetentities', format: 'json', maxlag: '5', sites: `${proj}wiki`, props: 'claims|labels|sitelinks', languages: 'en|ar', sitefilter: `${proj}wiki`, titles: batch.map(t => t.replace(/_/g, ' ')).join('|') });
+      j = await get('https://www.wikidata.org/w/api.php', 2, { action: 'wbgetentities', format: 'json', sites: `${proj}wiki`, props: 'claims|labels|sitelinks', languages: 'en|ar', sitefilter: `${proj}wiki`, titles: batch.map(t => t.replace(/_/g, ' ')).join('|') });
     } catch (e) { WD_SKIPPED++; console.log(`  wikidata batch skipped (${proj}): ${e.message}`); continue; }  // retried next run
     // Wikidata can answer HTTP 200 with an error body (rate limit, maxlag): never cache that as "not a film"
     if (j?.error || !j?.entities) { WD_SKIPPED++; console.log(`  wikidata batch skipped (${proj}): ${j?.error?.code || 'no entities'}`); await sleep(5000); continue; }
