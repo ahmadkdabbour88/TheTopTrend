@@ -380,6 +380,7 @@ const T={
 en:{dir:'ltr',other:'عربي',beta:'🚧 This site is still under construction — official launch on January 1, 2027.',p24:'24 hours',p7:'7 days',pM:'30 days',world:'Worldwide',
 title:(c,k,up)=>k==='followers'?'Top 10 Most followed':k==='songs'?'Top 10 Songs on Apple Music':up?`Fastest rising ${c} on Wikipedia`:WK.includes(k)?`Top 10 ${c} on Wikipedia`:`Top 10 ${c}`,
 nowT:'Trending now',nowUp:'🔥 Biggest rise today',nowTop:c=>`#1 ${c}`,
+full:'Full stats & history',
 modeTop:'Most viewed',modeUp:'Fastest rising',leadUp:'Ranked by growth in Wikipedia page views vs the previous period (24 hours: vs the day before; 7 days: daily average vs the 7 days before). Only pages with at least 1,000 views a day before.',lead:(r,p)=>`${r} · ${p}. Ranked by views from official platform data, updated every few hours.`,
 demo:'Sample data — this is a design preview; real rankings appear once the data sources are connected.',
 allT:'Top 3 in the other categories',allS:'One glance at what the world is watching, streaming and searching right now.',see:'See top 10',
@@ -414,6 +415,7 @@ grpG:'Global',grpA:'Arab world'},
 ar:{dir:'rtl',other:'English',beta:'🚧 الموقع ما زال قيد الإنشاء — الافتتاح الرسمي في 1 كانون الثاني (يناير) 2027.',p24:'آخر 24 ساعة',p7:'آخر 7 أيام',pM:'آخر 30 يوماً',world:'العالم',
 title:(c,k,up)=>k==='rising'?'الأسرع صعوداً: أفضل 10':k==='followers'?'الأكثر متابعة: أفضل 10':k==='songs'?'أفضل 10 أغاني على Apple Music':up?`الأسرع صعوداً على ويكيبيديا: ${c}`:WK.includes(k)?`أفضل 10 ${c} على ويكيبيديا`:`أفضل 10 ${c}`,
 nowT:'الترند الآن',nowUp:'🔥 أكبر صعود اليوم',nowTop:c=>`الأول · ${c}`,
+full:'الإحصائيات والتاريخ الكامل',
 modeTop:'الأكثر زيارة',modeUp:'الأسرع صعوداً',leadUp:'الترتيب حسب نسبة ارتفاع زيارات ويكيبيديا مقارنة بالفترة السابقة (24 ساعة: مقارنة باليوم السابق؛ 7 أيام: المتوسط اليومي مقارنة بالأيام السبعة قبلها). فقط الصفحات التي كانت تحصل على 1,000 زيارة يومياً على الأقل.',lead:(r,p)=>`${r} · ${p}. الترتيب حسب المشاهدات من البيانات الرسمية للمنصات، ويتحدّث كل بضع ساعات.`,
 demo:'بيانات تجريبية — هذا عرض للتصميم، والترتيب الحقيقي يظهر بعد ربط مصادر البيانات.',
 allT:'أفضل 3 في الأقسام الأخرى',allS:'نظرة سريعة على ما يشاهده العالم ويسمعه ويبحث عنه الآن.',see:'أفضل 10',
@@ -535,6 +537,9 @@ function liveTick(){clearTimeout(LIVET);if(!liveOn()||document.hidden){LIVET=set
   if(!document.getElementById('liveB')){const b=document.createElement('span');b.id='liveB';b.className='live';b.innerHTML='<i></i>'+esc(L.live);$('title').appendChild(b)}
  }).catch(()=>{}).finally(()=>{LIVET=setTimeout(liveTick,60000)})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
+const PTYPE={youtube:'video',rising:'video',songs:'song',movies:'movie',series:'series',anime:'anime',games:'game',actors:'actor',players:'player',clubs:'club'};
+function itemLink(it,L){const ty=PTYPE[st.cat];if(!ty||!it.id||!/^[A-Za-z0-9_-]{1,40}$/.test(String(it.id)))return'';if(!['video','song'].includes(ty)&&!/^Q\d+$/.test(it.id))return'';
+ return`<a class="btn pri" href="/i/${ty}/${encodeURIComponent(it.id)}/item${st.lang==='ar'?'?lang=ar':''}">${esc(L.full)} ${st.lang==='ar'?'←':'→'}</a>`}
 function srcBtn(it,L){const u=it.url||'';const k=/youtube\./.test(u)?'yt':/apple\./.test(u)?'ap':'wk';return u?`<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">${esc(L.open[k])} ↗</a>`:''}
 function profile(i){const L=T[st.lang],it=CUR[i];
  if(LIVE){const mv=upMode()?'+'+Number(it.g)+'%':fmt(it.v,st.cat);
@@ -542,7 +547,7 @@ function profile(i){const L=T[st.lang],it=CUR[i];
   <div class="prof">${thumb(it)}<div><b><bdi>${esc(it.b)}</bdi></b><div class="cap" style="margin:4px 0 0">#${i+1} · ${esc(L.regions[st.reg])} · ${esc(L.cats[st.cat])}${mv?' · '+mv+' '+esc(L.unit[st.cat]):''}</div></div></div>
   <div class="why"><b>${esc(L.why)}</b>${esc(why(it,L,L.regions[st.reg]))}</div>
   ${/youtube\./.test(it.url||'')?`<p class="cap" id="lvP" style="margin:0" hidden><span class="live" style="margin:0"><i></i>${esc(L.liveV)}</span> <b id="lvN" style="font-size:18px;color:var(--ink)"></b></p>`:''}
-  <div class="acts">${srcBtn(it,L)}</div>`);
+  <div class="acts">${itemLink(it,L)}${srcBtn(it,L).replace('btn pri','btn')}</div>`);
   if(/youtube\./.test(it.url||''))fetch('/api/views?ids='+encodeURIComponent(it.id),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(v=>{const n=v&&v[it.id];if(n!=null&&$('lvN')){$('lvN').textContent=fmt(n);$('lvP').hidden=false}}).catch(()=>{});
   return}
  const r=rng('p'+it.t+st.reg+st.per),rank=i+1;

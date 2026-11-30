@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { REGIONS, WIKI, NAMES, LANG_NAMES, PERIODS, UA, CLASSES, PLATFORMS, WIKI_KINDS, WCATS } from './config.mjs';
 import { updateReports, reportWaitingForWiki } from './reports.mjs';
+import { updateItems } from './items.mjs';
 import { audit } from './audit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -105,7 +106,8 @@ function classify(ent) {
   if (has(p31, CLASSES.movies)) return 'movies';
   if (has(p31, CLASSES.series)) return 'series';
   if (has(p31, CLASSES.clubs)) return 'clubs';
-  if (p31.includes('Q5')) { if (has(jobs, CLASSES.playerJobs)) return 'players'; if (has(jobs, CLASSES.actorJobs)) return 'actors'; }
+  // politicians with an acting credit (occupation 'politician', Q82955) are not listed as actors
+  if (p31.includes('Q5')) { if (has(jobs, CLASSES.playerJobs)) return 'players'; if (has(jobs, CLASSES.actorJobs) && !jobs.includes('Q82955')) return 'actors'; }
   return '';
 }
 // Free-licence picture from Wikidata (P18 image, clubs fall back to P154 logo) as a small Wikimedia Commons thumbnail
@@ -127,13 +129,14 @@ function platforms(ent) {
 let WD_SKIPPED = 0;
 async function classifyTitles(proj, titles, cache) {
   // entries from older versions (no timestamp) are re-checked
-  const todo = titles.filter(t => cache[`${proj}:${t}`]?.v !== CV);
+  // entries in a section saved before the 'mul' (default) labels were read are asked again once
+  const todo = titles.filter(t => { const c = cache[`${proj}:${t}`]; return c?.v !== CV || (c.k && !c.m); });
   for (let i = 0; i < todo.length; i += 50) {
     if (Date.now() > DEADLINE) { const e = new Error('time budget'); e.budget = true; throw e; }
     const batch = todo.slice(i, i + 50);
     let j;
     try {
-      j = await get('https://www.wikidata.org/w/api.php', 2, { action: 'wbgetentities', format: 'json', sites: `${proj}wiki`, props: 'claims|labels|sitelinks', languages: 'en|ar', sitefilter: `${proj}wiki`, titles: batch.map(t => t.replace(/_/g, ' ')).join('|') });
+      j = await get('https://www.wikidata.org/w/api.php', 2, { action: 'wbgetentities', format: 'json', sites: `${proj}wiki`, props: 'claims|labels|sitelinks', languages: 'en|ar|mul', sitefilter: `${proj}wiki`, titles: batch.map(t => t.replace(/_/g, ' ')).join('|') });
     } catch (e) { WD_SKIPPED++; console.log(`  wikidata batch skipped (${proj}): ${e.message}`); continue; }  // retried next run
     // Wikidata can answer HTTP 200 with an error body (rate limit, maxlag): never cache that as "not a film"
     if (j?.error || !j?.entities) { WD_SKIPPED++; console.log(`  wikidata batch skipped (${proj}): ${j?.error?.code || 'no entities'}`); await sleep(5000); continue; }
@@ -143,7 +146,7 @@ async function classifyTitles(proj, titles, cache) {
       if (!title) continue;
       seen.add(title);
       const k = classify(ent);
-      const e = { v: CV, s: Date.now(), k, q: ent.id, en: ent.labels?.en?.value || '', ar: ent.labels?.ar?.value || '', img: k ? commonsThumb(ent, k) : '' };
+      const e = { v: CV, s: Date.now(), k, q: ent.id, en: ent.labels?.en?.value || ent.labels?.mul?.value || '', ar: ent.labels?.ar?.value || '', img: k ? commonsThumb(ent, k) : '', m: 1 };
       if (k === 'games') e.pl = platforms(ent);
       cache[`${proj}:${title}`] = e;
     }
@@ -423,6 +426,10 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
   // weekly / monthly reports (saved once, never changed); a failure here must not block the rankings
   try { await updateReports({ now, P, readJSON, writeJSON, snaps: [...ytSnaps, ...apSnaps], ytMeta, apMeta, wikiCache, cv: CV }); }
   catch (e) { console.log('  REPORTS FAILED:', e.message); await fs.appendFile(process.env.TTT_ALERT || '/tmp/ttt-alert', `Weekly/monthly report could not be saved: ${e.message}\n`).catch(() => {}); }
+  // history for the item pages (a failure here must not block the rankings either)
+  const listed = new Set(); for (const cats of Object.values(next.regions)) for (const blk of Object.values(cats)) for (const [p, l] of Object.entries(blk)) if (Array.isArray(l)) for (const x of l) listed.add(x.id);
+  try { const ir = await updateItems({ now, P, readJSON, writeJSON, fs, snaps: [...ytSnaps, ...apSnaps], ytMeta, apMeta, wikiCache, cv: CV, listed }); console.log(`Item pages: ${ir.items} items, ${ir.written} shard(s) updated`); }
+  catch (e) { console.log('  ITEMS FAILED:', e.message); await fs.appendFile(process.env.TTT_ALERT || '/tmp/ttt-alert', `Item history could not be updated: ${e.message}\n`).catch(() => {}); }
   return { next, report };
 }
 
