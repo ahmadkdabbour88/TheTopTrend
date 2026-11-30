@@ -5,12 +5,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { REGIONS, WIKI, NAMES, LANG_NAMES, PERIODS, UA, CLASSES } from './config.mjs';
+import { REGIONS, WIKI, NAMES, LANG_NAMES, PERIODS, UA, CLASSES, PLATFORMS, WIKI_KINDS, WCATS } from './config.mjs';
+import { updateReports, reportWaitingForWiki } from './reports.mjs';
 import { audit } from './audit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (...a) => path.join(ROOT, ...a);
 const DAY = 864e5;
+// version of the Wikipedia classification cache — bumped to 4 when anime and games were added
+const CV = 4;
 
 const nf = l => new Intl.NumberFormat(l, { notation: 'compact', maximumFractionDigits: 1 });
 const fmt = (n, l) => nf(l).format(n);
@@ -76,7 +79,7 @@ const isArticle = a => a && a !== '-' && !NS.has((a.split(':')[0] || '').toLower
 async function wikiDay(proj, date, cache) {
   const f = P('data/wiki', `${proj}-${date}.json`);
   const cached = await readJSON(f, null);
-  if (cached && cached.v === 3 && cached.proj === proj && cached.date === date) {
+  if (cached && cached.v === CV && cached.proj === proj && cached.date === date) {
     // saved days still get their pictures filled in (only names without a picture lookup are asked again)
     await classifyTitles(proj, cached.arts.map(a => a[0]), cache);
     return cached.arts;
@@ -86,9 +89,9 @@ async function wikiDay(proj, date, cache) {
   const all = (j.items?.[0]?.articles || []).filter(a => isArticle(a.article)).map(a => [a.article, a.views]);
   if (!all.length) throw new Error('empty day');
   await classifyTitles(proj, all.map(a => a[0]), cache);
-  const arts = all.filter(([t]) => ['movies', 'series', 'actors', 'players', 'clubs'].includes(cache[`${proj}:${t}`]?.k));
+  const arts = all.filter(([t]) => WIKI_KINDS.includes(cache[`${proj}:${t}`]?.k));
   // cache the day only when every title was classified (a failed Wikidata batch is retried next run)
-  if (all.every(([t]) => { const c = cache[`${proj}:${t}`]; return c?.v === 3 && (!c.k || c.img !== undefined); })) await writeJSON(f, { v: 3, proj, date, arts });
+  if (all.every(([t]) => cache[`${proj}:${t}`]?.v === CV)) await writeJSON(f, { v: CV, proj, date, arts });
   await sleep(700);
   return arts;
 }
@@ -97,6 +100,8 @@ function classify(ent) {
   const p31 = ids('P31'), jobs = ids('P106');
   const has = (a, b) => a.some(x => b.includes(x));
   if (has(p31, CLASSES.blockP31) || has(jobs, CLASSES.blockJobs)) return 'x';
+  if (has(p31, CLASSES.anime)) return 'anime';   // before films/series: an anime film is listed under anime
+  if (has(p31, CLASSES.games)) return 'games';
   if (has(p31, CLASSES.movies)) return 'movies';
   if (has(p31, CLASSES.series)) return 'series';
   if (has(p31, CLASSES.clubs)) return 'clubs';
@@ -107,17 +112,22 @@ function classify(ent) {
 function commonsThumb(ent, kind) {
   const c = ent.claims || {};
   // people: portrait (P18) · clubs: logo (P154) first, P18 is often the stadium · films/series: poster (P3383) only — their P18 is usually a premiere photo
-  const props = kind === 'clubs' ? ['P154', 'P18'] : (kind === 'movies' || kind === 'series') ? ['P3383'] : ['P18'];
+  // anime/manga: poster or logo · games: logo only (P18 is often an event photo)
+  const props = kind === 'clubs' ? ['P154', 'P18'] : (kind === 'movies' || kind === 'series') ? ['P3383'] : kind === 'anime' ? ['P3383', 'P154'] : kind === 'games' ? ['P154'] : ['P18'];
   const file = props.flatMap(p => c[p] || []).map(x => x.mainsnak?.datavalue?.value).find(v => typeof v === 'string');
   if (!file) return '';
   const name = file.replace(/ /g, '_'), h = createHash('md5').update(name).digest('hex');
   const ext = /\.(svg|tiff?|pdf|webm|ogv)$/i.test(name) ? '.png' : '';
   return `https://upload.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.slice(0, 2)}/${encodeURIComponent(name)}/250px-${encodeURIComponent(name)}${ext}`;
 }
+function platforms(ent) {
+  const ids = (ent.claims?.P400 || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+  return Object.entries(PLATFORMS).filter(([, qs]) => ids.some(x => qs.includes(x))).map(([k]) => k);
+}
 let WD_SKIPPED = 0;
 async function classifyTitles(proj, titles, cache) {
   // entries from older versions (no timestamp) are re-checked
-  const todo = titles.filter(t => { const c = cache[`${proj}:${t}`]; return c?.v !== 3 || (c.k && c.img === undefined); });
+  const todo = titles.filter(t => cache[`${proj}:${t}`]?.v !== CV);
   for (let i = 0; i < todo.length; i += 50) {
     if (Date.now() > DEADLINE) { const e = new Error('time budget'); e.budget = true; throw e; }
     const batch = todo.slice(i, i + 50);
@@ -133,9 +143,11 @@ async function classifyTitles(proj, titles, cache) {
       if (!title) continue;
       seen.add(title);
       const k = classify(ent);
-      cache[`${proj}:${title}`] = { v: 3, s: Date.now(), k, q: ent.id, en: ent.labels?.en?.value || '', ar: ent.labels?.ar?.value || '', img: k ? commonsThumb(ent, k) : '' };
+      const e = { v: CV, s: Date.now(), k, q: ent.id, en: ent.labels?.en?.value || '', ar: ent.labels?.ar?.value || '', img: k ? commonsThumb(ent, k) : '' };
+      if (k === 'games') e.pl = platforms(ent);
+      cache[`${proj}:${title}`] = e;
     }
-    for (const t of batch) if (!seen.has(t)) cache[`${proj}:${t}`] = { v: 3, s: Date.now(), k: '' };
+    for (const t of batch) if (!seen.has(t)) cache[`${proj}:${t}`] = { v: CV, s: Date.now(), k: '' };
     await sleep(700);
   }
 }
@@ -321,26 +333,30 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
 
   // ===== Wikipedia (once a day is enough) =====
   const lastWiki = prev?.sources?.wiki?.at ? Date.parse(prev.sources.wiki.at) : 0;
-  const WCATS = ['movies', 'series', 'actors', 'players', 'clubs'];
   const wikiGaps = (prev?.sources?.wiki?.failed?.length || 0) > 0;
-  if (forceWiki || now - lastWiki > 20 * 36e5 || (wikiGaps && now - lastWiki > 1.5 * 36e5)) {
+  const reportWait = await reportWaitingForWiki(now, P, readJSON);
+  if (forceWiki || now - lastWiki > 20 * 36e5 || (wikiGaps && now - lastWiki > 1.5 * 36e5) || (reportWait && now - lastWiki > 3 * 36e5)) {
     const wk = await wikipedia(now, wikiCache, Number(process.env.TTT_WIKI_BUDGET_MIN || 30) * 60000);
-    sources.wiki = { at: iso(now), ok: Object.keys(wk.lists).length, failed: wk.errors };
+    sources.wiki = { at: iso(now), ok: Object.keys(wk.lists).length, failed: wk.errors, latest: Object.fromEntries(Object.entries(wk.lists).map(([p, d]) => [p, d.latest])) };
     for (const r of ['world', ...REGIONS]) {
       const proj = WIKI[r], data = wk.lists[proj];
       const lbl = { d: [`on ${data?.latest}`, `يوم ${data?.latest}`], w: ['in the last 7 days', 'خلال آخر 7 أيام'], m: ['in the last 30 days', 'خلال آخر 30 يوماً'] };
       for (const c of WCATS) {
         if (!data) { if (prev?.regions?.[r]?.[c]) regions[r][c] = prev.regions[r][c]; continue; }
         regions[r][c] = {};
+        const [kind, plat] = c.split('_');
         for (const p of ['d', 'w', 'm']) {
-          if (!data.per[p]) continue;
-          const rows = [...data.per[p].entries()].map(([t, v]) => ({ t, v, k: wikiCache[`${proj}:${t}`] })).filter(x => x.k?.k === c)
+          // a 7/30-day list that can't be rebuilt yet (e.g. while days are re-collected) keeps the previous one, with its own time, for up to 3 days
+          const carry = () => { const pb = prev?.regions?.[r]?.[c]; const pl = pb?.[p]; if (!pl?.length) return;
+            const pat = pb.ats?.[p] || pb.at; if (pat && now - Date.parse(pat) < 3 * DAY) { regions[r][c][p] = pl; (regions[r][c].ats ||= {})[p] = pat; } };
+          if (!data.per[p]) { carry(); continue; }
+          const rows = [...data.per[p].entries()].map(([t, v]) => ({ t, v, k: wikiCache[`${proj}:${t}`] })).filter(x => x.k?.k === kind && (!plat || x.k.pl?.includes(plat)))
             .sort((a, b) => b.v - a.v).slice(0, 10);
           const ln = LANG_NAMES[proj];
           const list = rows.map(x => ({ id: x.k.q || x.t, t: x.k.en || x.t.replace(/_/g, ' '), ta: x.k.ar || (proj === 'ar' ? x.t.replace(/_/g, ' ') : ''),
-            ...(x.k.img ? { img: x.k.img } : {}), b: `Wikipedia · ${ln[0]}`, ba: `ويكيبيديا · ${ln[1]}`, v: x.v, url: `https://${proj}.wikipedia.org/wiki/${encodeURIComponent(x.t)}`,
+            ...(x.k.img ? { img: x.k.img } : {}), ...(x.k.pl?.length ? { pf: x.k.pl } : {}), b: `Wikipedia · ${ln[0]}`, ba: `ويكيبيديا · ${ln[1]}`, v: x.v, url: `https://${proj}.wikipedia.org/wiki/${encodeURIComponent(x.t)}`,
             why: p === 'd' ? why(`${fmt(x.v, 'en')} views of its ${ln[0]} Wikipedia page ${lbl.d[0]}.`, `${fmt(x.v, 'ar')} زيارة لصفحته على ويكيبيديا ${ln[1]} ${lbl.d[1]}.`) : why(`At least ${fmt(x.v, 'en')} views of its ${ln[0]} Wikipedia page ${lbl[p][0]}.`, `ما لا يقل عن ${fmt(x.v, 'ar')} زيارة لصفحته على ويكيبيديا ${ln[1]} ${lbl[p][1]}.`) }));
-          if (list.length) regions[r][c][p] = movement(list, prevList(r, c, p));
+          if (list.length) regions[r][c][p] = movement(list, prevList(r, c, p)); else carry();
         }
       }
     }
@@ -353,14 +369,16 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
   }
 
   // every section carries its own time; old fallbacks are dropped instead of shown as new
-  const MAXAGE = { youtube: DAY, rising: DAY, songs: DAY, movies: 3 * DAY, series: 3 * DAY, actors: 3 * DAY, players: 3 * DAY, clubs: 3 * DAY };
+  const MAXAGE = { youtube: DAY, rising: DAY, songs: DAY, ...Object.fromEntries(WCATS.map(c => [c, 3 * DAY])) };
   const stale = [];
   for (const [r, cats] of Object.entries(regions)) for (const [c, blk] of Object.entries(cats)) {
     if (!blk) { delete cats[c]; continue; }
     if (!blk.at) blk.at = iso(now);
     const age = now - Date.parse(blk.at);
     if (age > (MAXAGE[c] || DAY)) { delete cats[c]; continue; }
-    if (age > 6 * 36e5 && !['movies', 'series', 'actors', 'players', 'clubs'].includes(c)) stale.push(`${r}/${c}`);
+    for (const [p, pat] of Object.entries(blk.ats || {})) if (now - Date.parse(pat) > (MAXAGE[c] || DAY)) { delete blk[p]; delete blk.ats[p]; }
+    if (blk.ats && !Object.keys(blk.ats).length) delete blk.ats;
+    if (age > 6 * 36e5 && !WCATS.includes(c)) stale.push(`${r}/${c}`);
   }
   const down = Object.entries(sources).filter(([, s]) => s && s.ok === 0).map(([k]) => k);
   if (down.length) await fs.writeFile(process.env.TTT_ALERT || '/tmp/ttt-alert', `Source(s) fully down this run: ${down.join(', ')}. Their previous data is kept (with its old time) for up to 24h.\n`).catch(() => {});
@@ -377,6 +395,9 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
   await writeJSON(P('data/yt-meta.json'), ytMeta);
   await writeJSON(P('data/ap-meta.json'), apMeta);
   await writeJSON(P('data/wiki-classes.json'), wikiCache);
+  // weekly / monthly reports (saved once, never changed); a failure here must not block the rankings
+  try { await updateReports({ now, P, readJSON, writeJSON, snaps: [...ytSnaps, ...apSnaps], ytMeta, apMeta, wikiCache, cv: CV }); }
+  catch (e) { console.log('  REPORTS FAILED:', e.message); await fs.appendFile(process.env.TTT_ALERT || '/tmp/ttt-alert', `Weekly/monthly report could not be saved: ${e.message}\n`).catch(() => {}); }
   return { next, report };
 }
 

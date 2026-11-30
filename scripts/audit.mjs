@@ -6,7 +6,25 @@ const BLOCK = BLOCKLIST.map(w => /^[a-z ]+$/.test(w) ? new RegExp(`\\b${w}\\b`, 
 
 const clean = s => String(s ?? '').replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
 const hostOk = (u, list) => { try { const h = new URL(u).hostname; return new URL(u).protocol === 'https:' && list.some(a => h === a || h.endsWith('.' + a)); } catch { return false; } };
-const ranked = { youtube: { w: 'v', m: 'v' }, rising: { d: 'g', w: 'g', m: 'g' }, movies: 'v', series: 'v', actors: 'v', players: 'v', clubs: 'v' };
+const ranked = { youtube: { w: 'v', m: 'v' }, rising: { d: 'g', w: 'g', m: 'g' }, movies: 'v', series: 'v', anime: 'v', games: 'v', games_pc: 'v', games_ps: 'v', games_mob: 'v', actors: 'v', players: 'v', clubs: 'v' };
+
+// One item: cleans its text and returns why it must be dropped ('' = keep). Shared with the reports.
+export function checkItem(it, c, { needWhy = true } = {}) {
+  it.t = clean(it.t); it.b = clean(it.b); if (it.ta) it.ta = clean(it.ta); if (it.ba) it.ba = clean(it.ba);
+  if (it.why) { it.why.en = clean(it.why.en); it.why.ar = clean(it.why.ar); }
+  const text = `${it.t} ${it.ta || ''} ${it.b}`.toLowerCase();
+  if (it.img && !hostOk(it.img, ALLOWED_HOSTS.img)) { delete it.img; it._imgRemoved = true; }
+  if (!it.id) return 'missing id';
+  if (!it.t) return 'empty title';
+  if (BLOCK.some(re => re.test(text))) return 'blocked word';
+  if (needWhy && (!it.why?.en || !it.why?.ar)) return 'missing explanation';
+  if (c === 'rising' && it.g > 100000) return 'growth figure looks wrong';
+  if (!hostOk(it.url, ALLOWED_HOSTS.url)) return 'link not from an approved source';
+  if (it.v != null && !(Number.isFinite(it.v) && it.v >= 0)) return 'invalid number';
+  if (it.g != null && !(Number.isFinite(it.g) && it.g >= 0)) return 'invalid growth';
+  if (it.pf != null && !(Array.isArray(it.pf) && it.pf.every(x => ['pc', 'ps', 'mob', 'xbox', 'switch'].includes(x)))) return 'invalid platforms';
+  return '';
+}
 
 export function audit(next, prev) {
   const problems = [], warnings = [];
@@ -15,25 +33,15 @@ export function audit(next, prev) {
   for (const [r, cats] of Object.entries(next.regions || {})) {
     for (const [c, pers] of Object.entries(cats || {})) {
       for (const [p, list] of Object.entries(pers || {})) {
-        if (p === 'at') continue;
+        if (p === 'at' || p === 'ats') continue;
         if (!Array.isArray(list)) { problems.push(`${r}/${c}/${p} is not a list`); continue; }
         const where = `${r}/${c}/${p}`;
         const ids = new Set(), keep = [];
         for (const it of list) {
           checked++;
-          it.t = clean(it.t); it.b = clean(it.b); if (it.ta) it.ta = clean(it.ta); if (it.ba) it.ba = clean(it.ba);
-          if (it.why) { it.why.en = clean(it.why.en); it.why.ar = clean(it.why.ar); }
-          const text = `${it.t} ${it.ta || ''} ${it.b}`.toLowerCase();
-          let drop = '';
-          if (!it.id || ids.has(it.id)) drop = 'duplicate or missing id';
-          else if (!it.t) drop = 'empty title';
-          else if (BLOCK.some(re => re.test(text))) drop = 'blocked word';
-          else if (!it.why?.en || !it.why?.ar) drop = 'missing explanation';
-          else if (c === 'rising' && it.g > 100000) drop = 'growth figure looks wrong';
-          else if (!hostOk(it.url, ALLOWED_HOSTS.url)) drop = 'link not from an approved source';
-          else if (it.v != null && !(Number.isFinite(it.v) && it.v >= 0)) drop = 'invalid number';
-          else if (it.g != null && !(Number.isFinite(it.g) && it.g >= 0)) drop = 'invalid growth';
-          if (it.img && !hostOk(it.img, ALLOWED_HOSTS.img)) { delete it.img; warnings.push(`${where}: image from unapproved host removed (${it.id})`); }
+          let drop = checkItem(it, c);
+          if (!drop && ids.has(it.id)) drop = 'duplicate id';
+          if (it._imgRemoved) { delete it._imgRemoved; warnings.push(`${where}: image from unapproved host removed (${it.id})`); }
           if (drop) { removed++; warnings.push(`${where}: removed "${it.t || it.id}" — ${drop}`); continue; }
           ids.add(it.id); keep.push(it);
         }
