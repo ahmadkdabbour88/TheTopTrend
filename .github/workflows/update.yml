@@ -1,7 +1,7 @@
 name: Update rankings
 on:
   schedule:
-    - cron: '17 */3 * * *'   # every 3 hours
+    - cron: '17 */2 * * *'   # every 2 hours (about 360 deploys a month, inside Cloudflare's free 500)
   workflow_dispatch: {}       # "Run workflow" button for a manual update
 permissions:
   contents: write
@@ -26,7 +26,7 @@ jobs:
         run: |
           git config user.name "TheTopTrend bot"
           git config user.email "contact@thetoptrend.com"
-          git add -A public/data data
+          git add -A public/data public/sitemap.xml data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -q -m "Rankings update $(date -u +'%Y-%m-%d %H:%M UTC')"
           for i in 1 2 3; do
