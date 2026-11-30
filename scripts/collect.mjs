@@ -188,7 +188,21 @@ async function wikipedia(now, cache, budgetMs) {
     const per = { d: sum(ds.slice(0, 1)) };
     if (w7.length >= 5) per.w = sum(w7);
     if (w30.length >= 20) per.m = sum(w30);
-    lists[proj] = { latest: ds[0].date, per, nd: ds.length };
+    // fastest rising: only pages that were in the daily top 1,000 in both periods (otherwise their earlier views are unknown)
+    const rise = {}, MIN = 1000, L = Date.parse(ds[0].date);
+    if (ds[1] && L - Date.parse(ds[1].date) === DAY) {
+      const before = new Map(ds[1].arts), m = new Map();
+      for (const [t, v] of ds[0].arts) { const o = before.get(t); const g = Math.round((v - o) / o * 100); if (o >= MIN && g >= 1) m.set(t, { g, from: o, to: v }); }
+      rise.d = m;
+    }
+    { const cur = ds.filter(d => Date.parse(d.date) > L - 7 * DAY), old = ds.filter(d => { const x = Date.parse(d.date); return x <= L - 7 * DAY && x > L - 14 * DAY; });
+      if (cur.length >= 5 && old.length >= 5) {
+        const avg = list => { const m = new Map(); for (const d of list) for (const [t, v] of d.arts) { const a = m.get(t) || { s: 0, n: 0 }; a.s += v; a.n++; m.set(t, a); } return m; };
+        const a1 = avg(cur), a0 = avg(old), m = new Map();
+        for (const [t, x] of a1) { const y = a0.get(t); if (!y || x.n < 5 || y.n < 5) continue; const from = y.s / y.n, to = x.s / x.n; const g = Math.round((to - from) / from * 100); if (from >= MIN && g >= 1) m.set(t, { g, from: Math.round(from), to: Math.round(to) }); }
+        rise.w = m;
+      } }
+    lists[proj] = { latest: ds[0].date, per, rise, nd: ds.length };
   }
   if (WD_SKIPPED) errors.push(`wikidata: ${WD_SKIPPED} batch(es) not classified yet`);
   return { lists, errors };
@@ -345,16 +359,27 @@ export async function main({ now = Date.now(), ytKey = process.env.YT_API_KEY, f
         if (!data) { if (prev?.regions?.[r]?.[c]) regions[r][c] = prev.regions[r][c]; continue; }
         regions[r][c] = {};
         const [kind, plat] = c.split('_');
-        for (const p of ['d', 'w', 'm']) {
+        for (const p of ['d', 'w', 'm', 'ud', 'uw']) {
           // a 7/30-day list that can't be rebuilt yet (e.g. while days are re-collected) keeps the previous one, with its own time, for up to 3 days
           const carry = () => { const pb = prev?.regions?.[r]?.[c]; const pl = pb?.[p]; if (!pl?.length) return;
             const pat = pb.ats?.[p] || pb.at; if (pat && now - Date.parse(pat) < 3 * DAY) { regions[r][c][p] = pl; (regions[r][c].ats ||= {})[p] = pat; } };
+          const ln = LANG_NAMES[proj];
+          const base = x => ({ id: x.k.q || x.t, t: x.k.en || x.t.replace(/_/g, ' '), ta: x.k.ar || (proj === 'ar' ? x.t.replace(/_/g, ' ') : ''),
+            ...(x.k.img ? { img: x.k.img } : {}), ...(x.k.pl?.length ? { pf: x.k.pl } : {}), b: `Wikipedia · ${ln[0]}`, ba: `ويكيبيديا · ${ln[1]}`, url: `https://${proj}.wikipedia.org/wiki/${encodeURIComponent(x.t)}` });
+          if (p === 'ud' || p === 'uw') {   // fastest rising
+            const src = data.rise?.[p[1]]; if (!src) { carry(); continue; }
+            const rows = [...src.entries()].map(([t, r0]) => ({ t, ...r0, k: wikiCache[`${proj}:${t}`] })).filter(x => x.k?.k === kind && (!plat || x.k.pl?.includes(plat)))
+              .sort((a, b) => b.g - a.g || b.to - a.to).slice(0, 10);
+            const list = rows.map(x => ({ ...base(x), v: x.to, g: x.g, why: p === 'ud'
+              ? why(`Page views up ${x.g}% on ${data.latest} vs the day before (${fmt(x.from, 'en')} → ${fmt(x.to, 'en')}), ${ln[0]} Wikipedia.`, `ارتفعت زيارات صفحته ${x.g}% يوم ${data.latest} مقارنة باليوم السابق (${fmt(x.from, 'ar')} ← ${fmt(x.to, 'ar')})، ويكيبيديا ${ln[1]}.`)
+              : why(`Average daily page views up ${x.g}% in the last 7 days vs the 7 days before (${fmt(x.from, 'en')} → ${fmt(x.to, 'en')} a day), ${ln[0]} Wikipedia.`, `ارتفع متوسط الزيارات اليومية ${x.g}% خلال آخر 7 أيام مقارنة بالأيام السبعة قبلها (${fmt(x.from, 'ar')} ← ${fmt(x.to, 'ar')} يومياً)، ويكيبيديا ${ln[1]}.`) }));
+            if (list.length) regions[r][c][p] = movement(list, prevList(r, c, p)); else carry();
+            continue;
+          }
           if (!data.per[p]) { carry(); continue; }
           const rows = [...data.per[p].entries()].map(([t, v]) => ({ t, v, k: wikiCache[`${proj}:${t}`] })).filter(x => x.k?.k === kind && (!plat || x.k.pl?.includes(plat)))
             .sort((a, b) => b.v - a.v).slice(0, 10);
-          const ln = LANG_NAMES[proj];
-          const list = rows.map(x => ({ id: x.k.q || x.t, t: x.k.en || x.t.replace(/_/g, ' '), ta: x.k.ar || (proj === 'ar' ? x.t.replace(/_/g, ' ') : ''),
-            ...(x.k.img ? { img: x.k.img } : {}), ...(x.k.pl?.length ? { pf: x.k.pl } : {}), b: `Wikipedia · ${ln[0]}`, ba: `ويكيبيديا · ${ln[1]}`, v: x.v, url: `https://${proj}.wikipedia.org/wiki/${encodeURIComponent(x.t)}`,
+          const list = rows.map(x => ({ ...base(x), v: x.v,
             why: p === 'd' ? why(`${fmt(x.v, 'en')} views of its ${ln[0]} Wikipedia page ${lbl.d[0]}.`, `${fmt(x.v, 'ar')} زيارة لصفحته على ويكيبيديا ${ln[1]} ${lbl.d[1]}.`) : why(`At least ${fmt(x.v, 'en')} views of its ${ln[0]} Wikipedia page ${lbl[p][0]}.`, `ما لا يقل عن ${fmt(x.v, 'ar')} زيارة لصفحته على ويكيبيديا ${ln[1]} ${lbl[p][1]}.`) }));
           if (list.length) regions[r][c][p] = movement(list, prevList(r, c, p)); else carry();
         }

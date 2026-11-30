@@ -51,7 +51,7 @@ export function audit(next, prev) {
         }
         if (keep.length > 10) keep.length = 10;
         // order check: lists ranked by a number must be in descending order
-        const key = typeof ranked[c] === 'string' ? ranked[c] : ranked[c]?.[p];
+        const key = (p === 'ud' || p === 'uw') ? 'g' : typeof ranked[c] === 'string' ? ranked[c] : ranked[c]?.[p];
         if (key) for (let i = 1; i < keep.length; i++) if ((keep[i][key] ?? 0) > (keep[i - 1][key] ?? 0)) { problems.push(`${where}: not in descending order at #${i + 1}`); break; }
         // sanity: YouTube totals never go down between runs
         if (c === 'youtube' && p === 'd' && prev?.regions?.[r]?.youtube?.d) {

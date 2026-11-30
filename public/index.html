@@ -181,6 +181,16 @@ pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-s
 .rp .mini{padding:14px;border-radius:16px;background:var(--bg)}
 .rp .mini li{grid-template-columns:22px 34px minmax(0,1fr) auto}
 .rp .mini .thumb{width:34px;height:34px;border-radius:9px;font-size:12px}
+.nowb{padding-bottom:0}
+.nowb h2{font-size:22px;margin:0 0 12px}
+.nowg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px}
+.nc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;cursor:pointer;text-align:start;font:inherit;color:inherit}
+.nc:hover{border-color:var(--gold)}
+.nc.hot{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card))}
+.nc .thumb{width:48px;height:48px;border-radius:12px;font-size:16px}
+.nc small{display:block;color:var(--gold2);font-weight:700;font-size:12px}
+.nc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3}
+.nc span{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 #beta{background:var(--gold);color:#1a1300;text-align:center;font-weight:600;font-size:14px;line-height:1.5;padding:8px 14px}
 #beta[hidden]{display:none}
 </style>
@@ -200,6 +210,10 @@ pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-s
 </header>
 
 <main id="home" class="view on">
+  <section class="band nowb" id="nowB" hidden><div class="wrap">
+    <h2 id="nowT"></h2>
+    <div class="nowg scroll" id="now"></div>
+  </div></section>
   <section class="band"><div class="wrap">
     <div class="slot pres" id="pMain"></div>
     <div class="head">
@@ -210,6 +224,7 @@ pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-s
         <div class="slot pcat" id="pCat"></div>
       </div>
       <div class="ctrl">
+        <div class="seg" role="group" id="mode" hidden></div>
         <div class="seg" role="group" id="plat" hidden></div>
         <div class="seg" role="group" id="period"></div>
         <select id="region" aria-label="Region"></select>
@@ -275,6 +290,7 @@ pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-s
   <p>Every list on The Top Trend is built from official and public data sources, listed below. No one can pay to change a ranking — not creators, not sponsors.</p>
   <h2>Sources</h2>
   <ul><li><b>Reels:</b> Instagram's official API — public view counts, where the API provides them, for creator and business accounts we track, plus Instagram's own "top posts" for selected hashtags.</li><li><b>YouTube:</b> the official YouTube Data API "most popular" chart for each country.</li><li><b>Songs:</b> Apple Music's public "most played" chart in each country.</li><li><b>Movies, series, anime &amp; manga, games, actors, footballers, clubs:</b> Wikipedia page views and Wikidata — a public measure of how many people look each one up. Game platforms (PC, PlayStation, mobile) come from Wikidata.</li><li><b>Followers:</b> follower counts from the official Instagram API, recorded several times a day (coming soon).</li></ul>
+  <h2>Most viewed vs fastest rising</h2><p>Wikipedia sections can be shown two ways. "Most viewed" ranks total page views in the period. "Fastest rising" ranks the growth in page views compared with the period before (24 hours: against the day before; 7 days: average daily views against the 7 days before), counting only pages that already had at least 1,000 views a day — so a jump from 10 to 100 views doesn't top the list. Page views measure how many people look something up, not ticket sales or audience size.</p>
   <h2>Reports</h2><p>Every week (days 1–7, 8–14, 15–21 and 22–28 of the month) and at the end of every month we save the top 3 of each section, computed for exactly those days. A saved report is never changed afterwards.</p>
   <h2>How often</h2><p>Lists refresh every few hours. "24 hours", "7 days" and "30 days" cover the last day, the last 7 days and the last 30 days.</p>
   <h2>Fair play</h2><p>We check the ratio of views to likes and comments, and sudden spikes from suspicious sources. Content that looks boosted with fake views is reviewed, may be excluded from the lists, and can't win The Trend Crown.</p>
@@ -285,6 +301,7 @@ pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-s
   <p>كل قائمة على "الترند الأول" مبنية على مصادر بيانات رسمية وعامة مذكورة أدناه. لا أحد يستطيع الدفع لتغيير الترتيب — لا صنّاع المحتوى ولا الرعاة.</p>
   <h2>المصادر</h2>
   <ul><li><b>الريلز:</b> واجهة إنستغرام الرسمية — عدد المشاهدات العام، حيث تتيحه الواجهة، لحسابات صنّاع المحتوى والأعمال التي نتابعها، إضافة إلى "أفضل المنشورات" التي يحددها إنستغرام لهاشتاقات مختارة.</li><li><b>يوتيوب:</b> قائمة "الأكثر شعبية" الرسمية لكل دولة عبر YouTube Data API.</li><li><b>الأغاني:</b> قائمة "الأكثر تشغيلاً" العامة من Apple Music في كل دولة.</li><li><b>الأفلام والمسلسلات والأنمي والمانغا والألعاب والممثلون ولاعبو كرة القدم والأندية:</b> عدد زيارات صفحاتهم على ويكيبيديا وبيانات Wikidata — مقياس عام لعدد من يبحثون عن كل منهم. ومنصات الألعاب (كمبيوتر، بلايستيشن، موبايل) من Wikidata.</li><li><b>المتابعون:</b> أعداد المتابعين من واجهة إنستغرام الرسمية، تُسجَّل عدة مرات يومياً (قريباً).</li></ul>
+  <h2>الأكثر زيارة والأسرع صعوداً</h2><p>تُعرض أقسام ويكيبيديا بطريقتين. "الأكثر زيارة" ترتّب حسب مجموع الزيارات خلال الفترة. و"الأسرع صعوداً" ترتّب حسب نسبة ارتفاع الزيارات مقارنة بالفترة التي قبلها (24 ساعة: مقارنة باليوم السابق؛ 7 أيام: متوسط الزيارات اليومية مقارنة بالأيام السبعة قبلها)، وفقط للصفحات التي كانت تحصل على 1,000 زيارة يومياً على الأقل — حتى لا تتصدر قفزة من 10 إلى 100 زيارة. والزيارات تقيس عدد من يبحثون عن الشيء، لا مبيعات التذاكر أو حجم الجمهور.</p>
   <h2>التقارير</h2><p>كل أسبوع (أيام 1–7 و8–14 و15–21 و22–28 من الشهر) وفي نهاية كل شهر نحفظ أول 3 مراكز في كل قسم، محسوبة لتلك الأيام بالضبط. والتقرير بعد حفظه لا يتغيّر أبداً.</p>
   <h2>كل كم يتحدّث؟</h2><p>تتحدّث القوائم كل بضع ساعات. "آخر 24 ساعة" و"آخر 7 أيام" و"آخر 30 يوماً" تغطي آخر يوم وآخر 7 أيام وآخر 30 يوماً.</p>
   <h2>اللعب النظيف</h2><p>نراقب نسبة المشاهدات إلى الإعجابات والتعليقات، والارتفاعات المفاجئة من مصادر مشبوهة. أي محتوى يبدو أن مشاهداته وهمية يخضع للمراجعة وقد يُستبعد من القوائم، ولا يحق له الفوز بتاج الترند.</p>
@@ -307,8 +324,8 @@ pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-s
 
 <section id="v-about" class="view band"><div class="wrap page">
  <a class="back" href="#reels" data-l="en">← Back to rankings</a><a class="back" href="#reels" data-l="ar">→ العودة للترتيب</a>
- <div data-l="en"><h1>About The Top Trend</h1><p>The Top Trend brings the world's trends into one place: the most-watched reels and videos, the top songs, movies, series, actors and football players — worldwide and in 20 countries, in English and Arabic.</p><p>Our rankings come from official and public data sources and refresh every few hours. Each month we award The Trend Crown to the creators who led the world.</p><p>The Top Trend is an independent site and is not affiliated with Instagram, Meta, YouTube, Google or any music or film platform.</p></div>
- <div data-l="ar"><h1>من نحن</h1><p>"الترند الأول" يجمع ترندات العالم في مكان واحد: أكثر الريلز والفيديوهات مشاهدة، وأفضل الأغاني والأفلام والمسلسلات والممثلين ولاعبي كرة القدم — عالمياً وفي 20 دولة، بالعربية والإنجليزية.</p><p>ترتيبنا مبني على مصادر بيانات رسمية وعامة ويتحدّث كل بضع ساعات. وكل شهر نمنح "تاج الترند" لصنّاع المحتوى الذين تصدّروا العالم.</p><p>"الترند الأول" موقع مستقل ولا يتبع إنستغرام أو ميتا أو يوتيوب أو جوجل أو أي منصة موسيقى أو أفلام.</p></div>
+ <div data-l="en"><h1>About The Top Trend</h1><p>The Top Trend brings the world's trends into one place: the most popular reels and videos, the top songs, movies, series, anime, games, actors and football players — worldwide and in 20 countries, in English and Arabic.</p><p>Our rankings come from official and public data sources and refresh every few hours. Each month we award The Trend Crown to the creators who led the world.</p><p>The Top Trend is an independent site and is not affiliated with Instagram, Meta, YouTube, Google or any music or film platform.</p></div>
+ <div data-l="ar"><h1>من نحن</h1><p>"الترند الأول" يجمع ترندات العالم في مكان واحد: أكثر الريلز والفيديوهات شعبية، وأفضل الأغاني والأفلام والمسلسلات والأنمي والألعاب والممثلين ولاعبي كرة القدم — عالمياً وفي 20 دولة، بالعربية والإنجليزية.</p><p>ترتيبنا مبني على مصادر بيانات رسمية وعامة ويتحدّث كل بضع ساعات. وكل شهر نمنح "تاج الترند" لصنّاع المحتوى الذين تصدّروا العالم.</p><p>"الترند الأول" موقع مستقل ولا يتبع إنستغرام أو ميتا أو يوتيوب أو جوجل أو أي منصة موسيقى أو أفلام.</p></div>
 </div></section>
 
 <section id="v-contact" class="view band"><div class="wrap page">
@@ -361,13 +378,15 @@ pre{background:var(--bg2);padding:14px;border-radius:12px;font-size:13px;white-s
 {
 const T={
 en:{dir:'ltr',other:'عربي',beta:'🚧 This site is still under construction — official launch on January 1, 2027.',p24:'24 hours',p7:'7 days',pM:'30 days',world:'Worldwide',
-title:(c,k)=>k==='followers'?'Top 10 Most followed':`Top 10 ${c}`,lead:(r,p)=>`${r} · ${p}. Ranked by views from official platform data, updated every few hours.`,
+title:(c,k,up)=>k==='followers'?'Top 10 Most followed':k==='songs'?'Top 10 Songs on Apple Music':up?`Fastest rising ${c} on Wikipedia`:WK.includes(k)?`Top 10 ${c} on Wikipedia`:`Top 10 ${c}`,
+nowT:'Trending now',nowUp:'🔥 Biggest rise today',nowTop:c=>`#1 ${c}`,
+modeTop:'Most viewed',modeUp:'Fastest rising',leadUp:'Ranked by growth in Wikipedia page views vs the previous period (24 hours: vs the day before; 7 days: daily average vs the 7 days before). Only pages with at least 1,000 views a day before.',lead:(r,p)=>`${r} · ${p}. Ranked by views from official platform data, updated every few hours.`,
 demo:'Sample data — this is a design preview; real rankings appear once the data sources are connected.',
 allT:'Top 3 in the other categories',allS:'One glance at what the world is watching, streaming and searching right now.',see:'See top 10',
 awT:'The Trend Crown',awS:'Every month, the #1 reel worldwide, the #1 in each country and category, and the fastest-rising creator win The Trend Crown — a gold-finish plaque for the top winners and an official digital badge for all.',
 steps:['We track views on official data every day of the month.','On the 1st, the #1 reel worldwide and the winners in each country are announced.','Winners receive their crown and share the moment with their followers.'],
 kinds:['#1 Worldwide','#1 in each country','Rising Star','#1 in each category'],
-about:'The world\'s trends in one place: the most-watched reels and videos, the top songs, movies, series, anime, games, actors and football players — worldwide and country by country.',
+about:'The world\'s trends in one place: the most popular reels and videos, the top songs, movies, series, anime, games, actors and football players — worldwide and country by country.',
 srcT:'Data sources',srcs:['YouTube Data API','Apple Music charts','Wikipedia & Wikidata','Instagram official API (soon)'],
 moreT:'More',more:['About us','Privacy policy','Contact','عربي'],
 new:'New',how:'How we rank →',det:'Stats & history',share:'Share this Top 10',why:'Why it\'s trending',close:'Close',
@@ -389,17 +408,19 @@ rp:{link:'Reports',t:'Weekly & monthly reports',s:'The top 3 of every section, s
 leadX:{reels:'Ranked by views gained in the period, from official Instagram data.',youtube:'From YouTube\'s official Most Popular chart (worldwide = on the chart in the most countries). 7 and 30 days rank the views those videos gained.',songs:'Apple Music\'s most-played chart in each country; worldwide combines all 20 countries.',movies:'Ranked by Wikipedia page views: how many people look up each film.',series:'Ranked by Wikipedia page views: how many people look up each show.',actors:'Ranked by Wikipedia page views: how many people look up each actor.',players:'Ranked by Wikipedia page views: how many people look up each player.',followers:'Ranked by total followers on Instagram and YouTube, with followers gained in the period.',clubs:'Ranked by Wikipedia page views: how many people look up each club.',anime:'Ranked by Wikipedia page views: how many people look up each anime or manga.',games:'Ranked by Wikipedia page views: how many people look up each game. Filter by platform: PC, PlayStation or mobile.',rising:'Ranked by growth speed: how fast videos on YouTube\'s Most Popular charts are gaining views.'},
 fhist:'Followers over the last 14 days',gain:'gained',
 unit:{rising:'growth',clubs:'page views',followers:'followers',reels:'views',youtube:'views',songs:'Apple Music',movies:'page views',series:'page views',anime:'page views',games:'page views',actors:'page views',players:'page views'},
-ctry:'countries',upd:'Updated',live:'LIVE',liveV:'Live views',arrows:'Arrows compare with the previous update',loading:'Loading the latest rankings…',soon:'Coming soon',empty:{insta:'Coming soon — waiting for Instagram\'s official data access.',hist:'This list fills in as our history builds up (up to 30 days of data).',none:'No data for this selection yet.'},open:{yt:'Watch on YouTube',ap:'Listen on Apple Music',wk:'Read on Wikipedia'},
+ctry:'countries',upd:'Updated',live:'LIVE',liveV:'Live views',arrows:'Arrows compare with the previous update',loading:'Loading the latest rankings…',soon:'Coming soon',empty:{insta:'Coming soon — waiting for Instagram\'s official data access.',hist:'This list fills in as our history builds up (up to 30 days of data).',upm:'Fastest rising is available for 24 hours and 7 days.',none:'No data for this selection yet.'},open:{yt:'Watch on YouTube',ap:'Listen on Apple Music',wk:'Read on Wikipedia'},
 regions:{world:'Worldwide',us:'United States',in:'India',br:'Brazil',id:'Indonesia',mx:'Mexico',tr:'Türkiye',jp:'Japan',gb:'United Kingdom',de:'Germany',fr:'France',sa:'Saudi Arabia',ae:'UAE',eg:'Egypt',jo:'Jordan',iq:'Iraq',ma:'Morocco',kw:'Kuwait',qa:'Qatar',dz:'Algeria',lb:'Lebanon'},
 grpG:'Global',grpA:'Arab world'},
 ar:{dir:'rtl',other:'English',beta:'🚧 الموقع ما زال قيد الإنشاء — الافتتاح الرسمي في 1 كانون الثاني (يناير) 2027.',p24:'آخر 24 ساعة',p7:'آخر 7 أيام',pM:'آخر 30 يوماً',world:'العالم',
-title:(c,k)=>k==='rising'?'الأسرع صعوداً: أفضل 10':k==='followers'?'الأكثر متابعة: أفضل 10':`أفضل 10 ${c}`,lead:(r,p)=>`${r} · ${p}. الترتيب حسب المشاهدات من البيانات الرسمية للمنصات، ويتحدّث كل بضع ساعات.`,
+title:(c,k,up)=>k==='rising'?'الأسرع صعوداً: أفضل 10':k==='followers'?'الأكثر متابعة: أفضل 10':k==='songs'?'أفضل 10 أغاني على Apple Music':up?`الأسرع صعوداً على ويكيبيديا: ${c}`:WK.includes(k)?`أفضل 10 ${c} على ويكيبيديا`:`أفضل 10 ${c}`,
+nowT:'الترند الآن',nowUp:'🔥 أكبر صعود اليوم',nowTop:c=>`الأول · ${c}`,
+modeTop:'الأكثر زيارة',modeUp:'الأسرع صعوداً',leadUp:'الترتيب حسب نسبة ارتفاع زيارات ويكيبيديا مقارنة بالفترة السابقة (24 ساعة: مقارنة باليوم السابق؛ 7 أيام: المتوسط اليومي مقارنة بالأيام السبعة قبلها). فقط الصفحات التي كانت تحصل على 1,000 زيارة يومياً على الأقل.',lead:(r,p)=>`${r} · ${p}. الترتيب حسب المشاهدات من البيانات الرسمية للمنصات، ويتحدّث كل بضع ساعات.`,
 demo:'بيانات تجريبية — هذا عرض للتصميم، والترتيب الحقيقي يظهر بعد ربط مصادر البيانات.',
 allT:'أفضل 3 في الأقسام الأخرى',allS:'نظرة سريعة على ما يشاهده العالم ويسمعه ويبحث عنه الآن.',see:'أفضل 10',
 awT:'تاج الترند',awS:'كل شهر يفوز بـ"تاج الترند" صاحب الريل الأول عالمياً، والأول في كل دولة وكل قسم، والنجم الأسرع صعوداً — درع بلون ذهبي للفائزين الكبار وشارة رقمية رسمية للجميع.',
 steps:['نتابع المشاهدات من البيانات الرسمية كل يوم طوال الشهر.','في أول الشهر نعلن الريل الأول عالمياً والفائزين في كل دولة.','الفائزون يستلمون التاج ويشاركون اللحظة مع متابعيهم.'],
 kinds:['الأول عالمياً','الأول في كل دولة','النجم الصاعد','الأول في كل قسم'],
-about:'ترندات العالم في مكان واحد: أكثر الريلز والفيديوهات مشاهدة، وأفضل الأغاني والأفلام والمسلسلات والأنمي والألعاب والممثلين ولاعبي كرة القدم — عالمياً وفي كل دولة.',
+about:'ترندات العالم في مكان واحد: أكثر الريلز والفيديوهات شعبية، وأفضل الأغاني والأفلام والمسلسلات والأنمي والألعاب والممثلين ولاعبي كرة القدم — عالمياً وفي كل دولة.',
 srcT:'مصادر البيانات',srcs:['YouTube Data API','تشارتات Apple Music','ويكيبيديا وWikidata','واجهة إنستغرام الرسمية (قريباً)'],
 moreT:'المزيد',more:['من نحن','سياسة الخصوصية','تواصل معنا','English'],
 new:'جديد',how:'كيف نحسب الترتيب ←',det:'الإحصائيات والتاريخ',share:'شارك هذه القائمة',why:'لماذا هو رائج؟',close:'إغلاق',
@@ -421,7 +442,7 @@ rp:{link:'التقارير',t:'التقارير الأسبوعية والشهر�
 leadX:{reels:'الترتيب حسب المشاهدات خلال الفترة، من بيانات إنستغرام الرسمية.',youtube:'من قائمة "الأكثر شعبية" الرسمية في يوتيوب (عالمياً = الموجود فيها في أكبر عدد من الدول). وترتيب 7 و30 يوماً حسب المشاهدات الجديدة لتلك الفيديوهات.',songs:'قائمة الأكثر تشغيلاً على Apple Music في كل دولة؛ والعالمي يجمع الدول العشرين.',movies:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل فيلم.',series:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل مسلسل.',actors:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل ممثل.',players:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل لاعب.',followers:'الترتيب حسب إجمالي المتابعين على إنستغرام ويوتيوب، مع عدد المتابعين الجدد خلال الفترة.',clubs:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل نادٍ.',anime:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل أنمي أو مانغا.',games:'الترتيب حسب زيارات ويكيبيديا: كم شخصاً يبحث عن كل لعبة. ويمكنك الفلترة حسب المنصة: كمبيوتر أو بلايستيشن أو موبايل.',rising:'الترتيب حسب سرعة الانتشار: مدى سرعة زيادة مشاهدات فيديوهات قوائم "الأكثر شعبية" في يوتيوب.'},
 fhist:'المتابعون خلال آخر 14 يوماً',gain:'زيادة',
 unit:{rising:'نمو',clubs:'زيارة',followers:'متابع',reels:'مشاهدة',youtube:'مشاهدة',songs:'Apple Music',movies:'زيارة',series:'زيارة',anime:'زيارة',games:'زيارة',actors:'زيارة',players:'زيارة'},
-ctry:'دول',upd:'آخر تحديث',live:'مباشر',liveV:'المشاهدات الآن',arrows:'الأسهم مقارنة بالتحديث السابق',loading:'جارٍ تحميل أحدث الترتيبات…',soon:'قريباً',empty:{insta:'قريباً — بانتظار صلاحية بيانات إنستغرام الرسمية.',hist:'تكتمل هذه القائمة مع تراكم البيانات (حتى 30 يوماً).',none:'لا توجد بيانات لهذا الاختيار بعد.'},open:{yt:'شاهد على يوتيوب',ap:'استمع على Apple Music',wk:'اقرأ على ويكيبيديا'},
+ctry:'دول',upd:'آخر تحديث',live:'مباشر',liveV:'المشاهدات الآن',arrows:'الأسهم مقارنة بالتحديث السابق',loading:'جارٍ تحميل أحدث الترتيبات…',soon:'قريباً',empty:{insta:'قريباً — بانتظار صلاحية بيانات إنستغرام الرسمية.',hist:'تكتمل هذه القائمة مع تراكم البيانات (حتى 30 يوماً).',upm:'الأسرع صعوداً متاح لآخر 24 ساعة وآخر 7 أيام.',none:'لا توجد بيانات لهذا الاختيار بعد.'},open:{yt:'شاهد على يوتيوب',ap:'استمع على Apple Music',wk:'اقرأ على ويكيبيديا'},
 regions:{world:'العالم',us:'أمريكا',in:'الهند',br:'البرازيل',id:'إندونيسيا',mx:'المكسيك',tr:'تركيا',jp:'اليابان',gb:'بريطانيا',de:'ألمانيا',fr:'فرنسا',sa:'السعودية',ae:'الإمارات',eg:'مصر',jo:'الأردن',iq:'العراق',ma:'المغرب',kw:'الكويت',qa:'قطر',dz:'الجزائر',lb:'لبنان'},
 grpG:'دول عالمية',grpA:'دول عربية'}};
 
@@ -429,6 +450,8 @@ const GLOBAL=['world','us','in','br','id','mx','tr','jp','gb','de','fr'],ARAB=['
 const PAGES=['about','method','creators','privacy','contact','reports'];
 const CATS=['reels','rising','youtube','songs','movies','series','anime','games','actors','players','clubs','followers'];
 const PLATS=['','pc','ps','mob'];
+const WK=['movies','series','anime','games','actors','players','clubs'];
+function upMode(){return st.cat==='rising'||(st.mode==='up'&&WK.includes(st.cat))}
 
 /* Fictional sample pools — no real people or works */
 const P={
@@ -461,7 +484,7 @@ const SPONSORS={
 };
 const live=s=>{if(!s||!s.name)return false;const d=new Date().toISOString().slice(0,10);return(!s.from||d>=s.from)&&(!s.to||d<=s.to)};
 const HUES=[[340,20],[260,300],[200,240],[30,60],[150,190],[10,330],[280,220],[45,15],[180,130],[300,350]];
-let st={lang:'en',cat:'youtube',per:'d',reg:'world',gp:''};
+let st={lang:'en',cat:'youtube',per:'d',reg:'world',gp:'',mode:''};
 try{const s=JSON.parse(localStorage.getItem('ttt')||'{}');if(s.lang)st.lang=s.lang;if(s.reg)st.reg=s.reg;if(s.per)st.per=s.per}catch(e){}
 let PICKED=false;if(CATS.includes(location.hash.slice(1))){st.cat=location.hash.slice(1);PICKED=true}
 
@@ -470,8 +493,8 @@ function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Ma
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let LIVE=null;const RD={};
 function loadRegion(r){if(r in RD)return;RD[r]=null;fetch('/data/regions/'+r+'.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(d=>{RD[r]=d||{cats:{}};if(!PICKED&&r===st.reg&&st.cat!=='reels'&&RD[r].cats?.reels?.d?.length)st.cat='reels';render()}).catch(()=>{RD[r]={cats:{}};render()})}
-function items(cat,reg,per){
- if(LIVE){const d=RD[reg];if(!d)return null;const key=cat==='games'&&st.gp?'games_'+st.gp:cat;const l=d.cats?.[key]?.[per]||[];const ar=st.lang==='ar',PL=T[st.lang].plat;
+function items(cat,reg,per,up){
+ if(LIVE){const d=RD[reg];if(!d)return null;const key=cat==='games'&&st.gp?'games_'+st.gp:cat;const pk=up&&WK.includes(cat)?'u'+per:per;const l=d.cats?.[key]?.[pk]||[];const ar=st.lang==='ar',PL=T[st.lang].plat;
   return l.map((x,i)=>({...x,k:i%10,t:ar&&x.ta?x.ta:x.t,b:(x.pf&&x.pf.length?x.pf.map(p=>PL[p]||p).join(' · ')+' — ':'')+(ar&&x.ba?x.ba:x.b),d:x.d||{c:''}}))}
  const r=rng(cat+reg+per),pool=P[cat],idx=[...Array(10).keys()].sort(()=>r()-.5);
  const arab=ARAB.includes(reg)&&st.lang==='ar'&&pool.ar;
@@ -482,13 +505,13 @@ function items(cat,reg,per){
  if(cat==='followers'||cat==='clubs'){const r0=rng(cat+reg),ix=[...Array(10).keys()].sort(()=>r0()-.5),sc=reg==='world'?1:0.04+r0()*0.2;let fv=base*sc;return ix.map((k,i)=>{fv=fv*(0.8+r0()*0.12);const gp=(per==='d'?0.001:per==='w'?0.006:0.025)*(0.4+r()*1.6);return{t:pool.a[k],b:pool.b[k],v:Math.round(fv),g:Math.round(fv*gp),k,d:{c:'g'}}})}
  let v=base*scale*(0.85+r()*0.3);
  return idx.map((k,i)=>{v=v*(0.72+r()*0.2);const m=r();
-  return{t:(arab?pool.ar:pool.a)[k],b:pool.b[k],v:Math.round(v),k,
+  return{t:(arab?pool.ar:pool.a)[k],b:pool.b[k],v:Math.round(v),k,g:up?Math.round(420/(i+1)+r()*40):undefined,
    d:m<.18?{c:'new'}:m<.62?{c:'up',n:1+Math.floor(r()*5)}:m<.85?{c:'down',n:1+Math.floor(r()*4)}:{c:'',n:0}}})}
 function fmt(n,cat){if(n==null)return '';
  return new Intl.NumberFormat(st.lang==='ar'?'ar':'en',{notation:'compact',maximumFractionDigits:1}).format(n)}
 function thumb(it,big){if(it.img)return `<div class="thumb" style="background:#1b1626"><img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></div>`;const h=HUES[it.k];const init=it.t.replace(/^@/,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('');
  return `<div class="thumb" style="background:linear-gradient(135deg,hsl(${h[0]} 70% 55%),hsl(${h[1]} 65% 30%))">${esc(init)}</div>`}
-function tg(it,L){if(it.d.c==='g'&&it.g==null)return '';if(it.d.c==='g')return`<span class="tag up">+${fmt(it.g)}</span>`;if(it.g&&st.cat==='rising')return`<span class="tag up">▲ ${Number(it.g)}%</span>`;return tag(it.d,L)}
+function tg(it,L){if(it.d.c==='g'&&it.g==null)return '';if(it.d.c==='g')return`<span class="tag up">+${fmt(it.g)}</span>`;if(it.g&&upMode())return`<span class="tag up">▲ ${Number(it.g)}%</span>`;return tag(it.d,L)}
 function tag(d,L){if(d.c==='new')return`<span class="tag new">${L.new}</span>`;
  if(d.c==='up')return`<span class="tag up">▲ ${Number(d.n)}</span>`;if(d.c==='down')return`<span class="tag down">▼ ${Number(d.n)}</span>`;return`<span class="tag">–</span>`}
 
@@ -514,7 +537,7 @@ function liveTick(){clearTimeout(LIVET);if(!liveOn()||document.hidden){LIVET=set
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
 function srcBtn(it,L){const u=it.url||'';const k=/youtube\./.test(u)?'yt':/apple\./.test(u)?'ap':'wk';return u?`<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">${esc(L.open[k])} ↗</a>`:''}
 function profile(i){const L=T[st.lang],it=CUR[i];
- if(LIVE){const mv=st.cat==='rising'?'+'+Number(it.g)+'%':fmt(it.v,st.cat);
+ if(LIVE){const mv=upMode()?'+'+Number(it.g)+'%':fmt(it.v,st.cat);
   openDlg(`<header><h3>${esc(it.t)}</h3><button class="x" type="button" data-close aria-label="${esc(L.close)}">×</button></header>
   <div class="prof">${thumb(it)}<div><b><bdi>${esc(it.b)}</bdi></b><div class="cap" style="margin:4px 0 0">#${i+1} · ${esc(L.regions[st.reg])} · ${esc(L.cats[st.cat])}${mv?' · '+mv+' '+esc(L.unit[st.cat]):''}</div></div></div>
   <div class="why"><b>${esc(L.why)}</b>${esc(why(it,L,L.regions[st.reg]))}</div>
@@ -548,7 +571,7 @@ function shareCard(){const L=T[st.lang];openDlg(`<header><h3>${esc(L.shareT)}</h
   x.textAlign=ar?'right':'left';const s=ar?-1:1,o=ar?1000:80;
   x.fillStyle=k===0?'#f2c14e':'#a99fb8';x.font='72px "Bebas Neue"';x.fillText(k+1,o+s*30,y+76);
   x.fillStyle='#f6f0e2';x.font=`700 38px ${F}`;let t=it.t;while(x.measureText(t).width>560&&t.length>4)t=t.slice(0,-2);if(t!==it.t)t+='…';x.fillText(t,o+s*130,y+62);
-  x.textAlign=ar?'left':'right';x.fillStyle='#f2c14e';x.font='52px "Bebas Neue"';x.fillText(st.cat==='rising'?'+'+Number(it.g)+'%':fmt(it.v,st.cat),ar?110:970,y+68)});
+  x.textAlign=ar?'left':'right';x.fillStyle='#f2c14e';x.font='52px "Bebas Neue"';x.fillText(upMode()?'+'+Number(it.g)+'%':fmt(it.v,st.cat),ar?110:970,y+68)});
  x.textAlign='center';x.fillStyle='#a99fb8';x.font=`500 36px ${F}`;x.fillText('thetoptrend.com',540,1860)};
  Promise.all([document.fonts.load('72px "Bebas Neue"'),document.fonts.load(`700 38px ${F}`)]).then(draw,draw);
  $('dlB').onclick=()=>{const a=document.createElement('a');a.download=`thetoptrend-${st.cat}-${st.reg}.png`;a.href=c.toDataURL('image/png');a.click()};
@@ -597,28 +620,38 @@ function render(){
  {const b=$('beta');if(Date.now()<Date.UTC(2026,11,31,21)){b.textContent=L.beta;b.hidden=false}else b.hidden=true}
  $('cats').innerHTML=CATS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===st.cat}">${L.cats[c]}</button>`).join('');
  $('period').innerHTML=[['d',L.p24],['w',L.p7],['m',L.pM]].map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===st.per}">${l}</button>`).join('');
+ $('mode').hidden=!WK.includes(st.cat);$('mode').setAttribute('aria-label',st.lang==='ar'?'نوع الترتيب':'Ranking type');
+ $('mode').innerHTML=[['',L.modeTop],['up',L.modeUp]].map(([k,l])=>`<button type="button" data-md="${k}" aria-pressed="${k===st.mode}">${esc(l)}</button>`).join('');
  $('plat').hidden=st.cat!=='games';$('plat').setAttribute('aria-label',st.lang==='ar'?'المنصة':'Platform');
  $('plat').innerHTML=PLATS.map(k=>`<button type="button" data-gp="${k}" aria-pressed="${k===st.gp}">${esc(L.plat[k])}</button>`).join('');
  $('rpLinkT').textContent=L.rp.link;$('rpLink').setAttribute('aria-label',L.rp.link);
  const opt=r=>`<option value="${r}" ${r===st.reg?'selected':''}>${L.regions[r]}</option>`;
  $('region').innerHTML=`<optgroup label="${L.grpG}">${GLOBAL.map(opt).join('')}</optgroup><optgroup label="${L.grpA}">${ARAB.map(opt).join('')}</optgroup>`;
  const rn=L.regions[st.reg],pn=st.per==='d'?L.p24:st.per==='w'?L.p7:L.pM;
- $('title').textContent=L.title(L.cats[st.cat]+(st.cat==='games'&&st.gp?' · '+L.plat[st.gp]:''),st.cat);$('lead').textContent=L.leadX[st.cat]?`${rn} · ${pn}. ${L.leadX[st.cat]}`:L.lead(rn,pn);
- const its=items(st.cat,st.reg,st.per),u=L.unit[st.cat],one=its&&its[0];
+ $('title').textContent=L.title(L.cats[st.cat]+(st.cat==='games'&&st.gp?' · '+L.plat[st.gp]:''),st.cat,upMode()&&st.cat!=='rising');$('lead').textContent=upMode()&&st.cat!=='rising'?`${rn} · ${pn}. ${L.leadUp}`:L.leadX[st.cat]?`${rn} · ${pn}. ${L.leadX[st.cat]}`:L.lead(rn,pn);
+ const its=items(st.cat,st.reg,st.per,st.mode==='up'),u=L.unit[st.cat],one=its&&its[0];
  $('shareB').hidden=!one;
- if(!one){const msg=!its?L.loading:(st.cat==='reels'||st.cat==='followers')?L.empty.insta:(['youtube','songs','rising'].includes(st.cat)&&st.per!=='d'||st.cat==='rising')?L.empty.hist:L.empty.none;
+ if(!one){const msg=!its?L.loading:upMode()&&st.cat!=='rising'?(st.per==='m'?L.empty.upm:L.empty.hist):(st.cat==='reels'||st.cat==='followers')?L.empty.insta:(['youtube','songs','rising'].includes(st.cat)&&st.per!=='d'||st.cat==='rising')?L.empty.hist:L.empty.none;
   $('one').innerHTML=`<div class="rk" style="font-size:64px">👑</div><h3>${esc(!its?L.loading:L.soon)}</h3><p class="by" style="margin:0">${esc(msg)}</p>`;
   $('list').innerHTML='';CUR=[];
  } else {
  const mv=fmt(one.v,st.cat);
  $('one').innerHTML=`<svg class="c" viewBox="0 0 120 96" aria-hidden="true"><path d="M8 80 L16 22 L40 50 L60 8 L80 50 L104 22 L112 80 Z" fill="var(--gold)"/><rect x="8" y="82" width="104" height="12" rx="4" fill="var(--gold2)"/><circle cx="60" cy="8" r="6" fill="var(--gold2)"/><circle cx="16" cy="22" r="5" fill="var(--gold2)"/><circle cx="104" cy="22" r="5" fill="var(--gold2)"/></svg>
   <div class="rk">#1</div>${thumb(one)}<div><h3>${esc(one.t)}</h3><div class="by"><bdi>${esc(one.b)}</bdi></div></div>
-  <div class="big"><strong>${st.cat==='rising'?'+'+Number(one.g)+'%':mv||(one.n?Number(one.n):'#1')}</strong><span>${st.cat==='rising'?u+' · '+fmt(one.v)+' '+L.unit.reels:mv?u:(one.n?L.ctry:u)}</span>${tg(one,L)}</div>
+  <div class="big"><strong>${upMode()?'<bdi dir="ltr">+'+Number(one.g)+'%</bdi>':mv||(one.n?Number(one.n):'#1')}</strong><span>${upMode()?L.unit.rising+' · '+fmt(one.v)+' '+(st.cat==='rising'?L.unit.reels:u):mv?u:(one.n?L.ctry:u)}</span>${tg(one,L)}</div>
   <div class="why"><b>${esc(L.why)}</b>${esc(why(one,L,rn))}</div>
   <div class="acts"><button class="btn" type="button" data-i="0">${esc(L.det)} →</button>${LIVE?srcBtn(one,L).replace('btn pri','btn'):''}</div>`;
  CUR=its;
- $('list').innerHTML=its.slice(1).map((it,i)=>`<li data-i="${i+1}" tabindex="0" style="animation-delay:${i*40}ms"><span class="n">${i+2}</span>${thumb(it)}<div><div class="t">${esc(it.t)}</div><div class="s"><bdi>${esc(it.b)}</bdi></div></div><div class="m">${st.cat==='rising'?`<b>+${Number(it.g)}%</b><span class="tag">${fmt(it.v)} ${esc(L.unit.reels)}</span>`:`<b>${fmt(it.v,st.cat)}</b>${tg(it,L)}`}</div></li>`).join('');
+ $('list').innerHTML=its.slice(1).map((it,i)=>`<li data-i="${i+1}" tabindex="0" style="animation-delay:${i*40}ms"><span class="n">${i+2}</span>${thumb(it)}<div><div class="t">${esc(it.t)}</div><div class="s"><bdi>${esc(it.b)}</bdi></div></div><div class="m">${upMode()?`<b><bdi dir="ltr">+${Number(it.g)}%</bdi></b><span class="tag">${fmt(it.v)} ${esc(st.cat==='rising'?L.unit.reels:u)}</span>`:`<b>${fmt(it.v,st.cat)}</b>${tg(it,L)}`}</div></li>`).join('');
  }
+ {const B=$('nowB');B.hidden=!LIVE;if(LIVE){const cards=[];
+  const pick=(c,up)=>{const l=items(c,st.reg,'d',up);return l&&l[0]?l[0]:null};
+  let best=null;for(const c of ['rising',...WK]){const it=pick(c,c!=='rising');if(it&&it.g&&(!best||it.g>best.it.g))best={c,it}}
+  if(best)cards.push({c:best.c,up:best.c!=='rising',it:best.it,lab:L.nowUp,val:'+'+Number(best.it.g)+'%',hot:1});
+  for(const c of ['youtube','songs','movies','series','anime','games','actors','players','clubs']){const it=pick(c);if(it)cards.push({c,it,lab:L.nowTop(L.cats[c]),val:c==='songs'?(it.n?it.n+' '+L.ctry:''):fmt(it.v)+' '+L.unit[c]})}
+  $('nowT').textContent=`${L.nowT} · ${rn}`;
+  $('now').innerHTML=cards.map(x=>`<button type="button" class="nc${x.hot?' hot':''}" data-nc="${x.c}" data-up="${x.up?1:''}">${thumb({...x.it,k:0})}<div><small>${esc(x.lab)}</small><b>${esc(x.it.t)}</b><span>${x.hot?`<bdi dir="ltr">${esc(x.val)}</bdi>`:esc(x.val)}</span></div></button>`).join('');
+  if(!cards.length)B.hidden=true}}
  $('howL').textContent=L.how;$('shareB').textContent='↗ '+L.share;
  $('demo').textContent=LIVE?`${L.upd}: ${new Intl.DateTimeFormat(st.lang==='ar'?'ar':'en',{dateStyle:'medium',timeStyle:'short'}).format(new Date((RD[st.reg]&&RD[st.reg].cats&&RD[st.reg].cats[st.cat]&&RD[st.reg].cats[st.cat].at)||(RD[st.reg]&&RD[st.reg].updated)||LIVE.updated))} · ${L.arrows}`:L.demo;
  $('allT').textContent=L.allT;$('allS').textContent=`${L.allS} ${rn} · ${pn}.`;
@@ -654,9 +687,11 @@ document.addEventListener('click',e=>{
  const li=e.target.closest('[data-i]');if(li){profile(+li.dataset.i);return}
  if(e.target.closest('#shareB')){shareCard();return}
  if(e.target.closest('#copyB')){navigator.clipboard.writeText($('code').textContent).then(()=>$('copied').textContent='✓',()=>$('copied').textContent=st.lang==='ar'?'انسخ يدوياً (Ctrl+C)':'Copy manually (Ctrl+C)');return}
- const b=e.target.closest('[data-c],[data-p],[data-gp],[data-rm],#lang,[data-lang]');if(!b)return;
+ const nc=e.target.closest('[data-nc]');if(nc){st.mode=nc.dataset.up?'up':'';st.per='d';setCat(nc.dataset.nc);return}
+ const b=e.target.closest('[data-c],[data-p],[data-gp],[data-md],[data-rm],#lang,[data-lang]');if(!b)return;
  if(b.dataset.c)setCat(b.dataset.c);else if(b.dataset.p){st.per=b.dataset.p;render()}
  else if(b.dataset.gp!=null){st.gp=b.dataset.gp;render()}
+ else if(b.dataset.md!=null){st.mode=b.dataset.md;render()}
  else if(b.dataset.rm){RP.month=b.dataset.rm;renderReports()}
  else{e.preventDefault();st.lang=st.lang==='en'?'ar':'en';render();if(location.hash==='#reports')renderReports()}});
 $('rpR').addEventListener('change',e=>{st.reg=e.target.value;if(LIVE)loadRegion(st.reg);render();renderReports()});
