@@ -2,6 +2,7 @@
 // Checks every list before anything is published. Fixable issues are removed and logged;
 // serious issues reject the whole update so the site keeps the last approved data.
 import { BLOCKLIST, ALLOWED_HOSTS } from './config.mjs';
+const WIKI_SAFE = new Set(['xxx', 'سكس']);
 const BLOCK = BLOCKLIST.map(w => /^[a-z ]+$/.test(w) ? new RegExp(`\\b${w}\\b`, 'i') : new RegExp(w));
 
 const clean = s => String(s ?? '').replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
@@ -16,7 +17,10 @@ export function checkItem(it, c, { needWhy = true } = {}) {
   if (it.img && !hostOk(it.img, ALLOWED_HOSTS.img)) { delete it.img; it._imgRemoved = true; }
   if (!it.id) return 'missing id';
   if (!it.t) return 'empty title';
-  if (BLOCK.some(re => re.test(text))) return 'blocked word';
+  // Wikipedia items already passed Wikidata's class checks (adult films and performers are excluded there),
+  // so words that also appear in real titles ("xXx" films, "رينبو سكس" = Rainbow Six) are only checked for other sources
+  const wiki = /(^|\.)wikipedia\.org$/.test((() => { try { return new URL(it.url).hostname; } catch { return ''; } })());
+  if (BLOCK.some((re, i) => !(wiki && WIKI_SAFE.has(BLOCKLIST[i])) && re.test(text))) return 'blocked word';
   if (needWhy && (!it.why?.en || !it.why?.ar)) return 'missing explanation';
   if (c === 'rising' && it.g > 100000) return 'growth figure looks wrong';
   if (!hostOk(it.url, ALLOWED_HOSTS.url)) return 'link not from an approved source';
